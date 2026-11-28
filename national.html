@@ -52,6 +52,7 @@
     <link rel="apple-touch-icon" href="/icons/HBU_icon_192.png">
     
     <link rel="stylesheet" href="loader.css">
+    <link rel="modulepreload" href="app.js">
     <link rel="stylesheet" href="rich-text.css">
     <link rel="stylesheet" href="tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -63,6 +64,8 @@
             overflow-x: hidden;
         }
         .page-fade { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        #app-card.page-fade, #app-card .page-fade { animation: none; }
+        #app-card button:disabled { opacity: 0.55; cursor: not-allowed; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .heart-poly { filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.4)); }
         ::-webkit-scrollbar { width: 6px; }
@@ -71,7 +74,7 @@
     </style>
 </head>
 <body class="relative min-h-screen flex flex-col items-center justify-between p-4 md:p-8 select-none">
-    <script src="loader.js"></script>
+    <script src="loader.js" data-boot="off" defer></script>
     <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
     <header class="relative z-10 w-full max-w-3xl mx-auto flex items-center justify-between pt-2 pb-4 mb-2">
@@ -99,9 +102,7 @@
 
     <main class="relative z-10 w-full max-w-3xl mx-auto flex flex-col justify-between flex-grow my-auto">
         <section id="app-card" class="w-full my-auto bg-[#0d0408]/85 backdrop-blur-2xl p-6 md:p-10 border border-amber-500/20 shadow-[0_30px_90px_rgba(0,0,0,0.95)] min-h-[580px] flex flex-col justify-between transition-all duration-700 rounded-3xl page-fade">
-            <div class="flex items-center justify-center my-auto">
-                <div class="w-8 h-8 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin"></div>
-            </div>
+            <p id="portal-start-status" class="text-sm text-slate-300" role="status">Загружаем национальное голосование…</p>
         </section>
     </main>
 
@@ -182,11 +183,15 @@
     <!-- Service Worker for PWA & Notifications -->
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').then(reg => {
-                reg.update();
-            }).catch(err => console.warn('SW registration error:', err));
+            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration error:', err));
         }
     </script>
-    <script type="module" src="app.js"></script>
+    <script type="module">
+        import('./app.js').catch(error => {
+            console.error('HBU startup error:', error);
+            const status = document.getElementById('portal-start-status');
+            if (status) status.textContent = 'Не удалось загрузить голосование. Проверьте подключение и обновите страницу.';
+        });
+    </script>
 </body>
 </html>

@@ -54,23 +54,19 @@ try {
 export const RENDER_API_BASE = 'https://hbu-app.onrender.com';
 // Адрес Cloudflare-воркера push-worker/ (Web Push и загрузка видео-повтора в KV).
 export const PUSH_WORKER_URL = 'https://hbu-push.xreyixxrodion.workers.dev';
-export const API_BASE = (typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname))
-    ? RENDER_API_BASE
-    : '';
-if (typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname) && !RENDER_API_BASE) {
-    console.warn('[HBU] Страница открыта на GitHub Pages, а адрес API-сервера (RENDER_API_BASE в config.js) не заполнен — все запросы к /api/... не будут работать.');
-}
+export const IS_GITHUB_PAGES = typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname);
+export const API_BASE = IS_GITHUB_PAGES ? RENDER_API_BASE : '';
 
-// Fetch Firebase config from server or window fallback (no hardcoded production credentials)
-let remoteConfig = null;
-try {
-    const res = await fetch((API_BASE || '') + '/api/firebase-config');
-    if (res.ok) {
-        remoteConfig = await res.json();
+// GitHub Pages uses the bundled Firebase project and can start while Render is asleep.
+async function getServerFirebaseConfig() {
+    try {
+        const res = await fetch('/api/firebase-config', { signal: AbortSignal.timeout(1500) });
+        return res.ok ? await res.json() : null;
+    } catch {
+        return null;
     }
-} catch (e) {
-    // Offline or server unavailable
 }
+const remoteConfig = IS_GITHUB_PAGES ? null : await getServerFirebaseConfig();
 
 const firebaseConfig = {
     apiKey: remoteConfig?.apiKey || (typeof window !== 'undefined' && window.__FIREBASE_CONFIG__?.apiKey) || "AIzaSyAZ_vp4IovHZBON0GxSd9lcWt5TFC2mOQw",

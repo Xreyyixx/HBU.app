@@ -1,5 +1,5 @@
-import { db, auth, ensureFirebaseAuth, INITIAL_CONTESTS, INITIAL_NEWS, DEFAULT_PARTICIPANTS, INITIAL_CALENDAR_NOTES, API_BASE } from './config.js';
-import { collection, doc, onSnapshot, setDoc, deleteDoc, getDocs, getDoc, updateDoc, increment, FieldPath } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { db, auth, ensureFirebaseAuth, INITIAL_CONTESTS, INITIAL_NEWS, DEFAULT_PARTICIPANTS, INITIAL_CALENDAR_NOTES, API_BASE, IS_GITHUB_PAGES } from './config.js';
+import { collection, doc, onSnapshot, setDoc, deleteDoc, getDocs, getDoc, updateDoc, increment, FieldPath, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { 
     signInWithEmailAndPassword, 
     createUserWithEmailAndPassword, 
@@ -213,15 +213,14 @@ export let currentState = {
 };
 
 let lastNotifiedStateJson = '';
-// Настройки сайта (сезон на главной и т.п.) хранятся в Firestore system/settings. Как только
-// они оттуда получены, значения от сервера (/api/state, SSE) их больше не перезаписывают:
-// сервер может отставать (например, после перезапуска на Render он отдаёт 'auto').
-let firestoreSettingsLoaded = false;
 const SETTINGS_KEYS = ['featuredContestId', 'recapVideoUrl', 'manualThreshold', 'revealMode'];
-function withoutServerSettings(data) {
-    if (!firestoreSettingsLoaded || !data || typeof data !== 'object') return data;
+const FIRESTORE_FIELDS = ['contests', 'news', 'artistProfiles', 'votingState', 'participants', 'votes', ...SETTINGS_KEYS];
+const firestoreFields = new Set();
+
+function withoutStaleServerFields(data) {
+    if (!data || typeof data !== 'object') return data;
     const copy = { ...data };
-    SETTINGS_KEYS.forEach(k => { delete copy[k]; });
+    for (const field of firestoreFields) delete copy[field];
     return copy;
 }
 let isFirestoreInitialized = false;
@@ -231,6 +230,11 @@ try {
     const cached = localStorage.getItem(LOCAL_STORAGE_STATE_KEY);
     if (cached) {
         const parsed = JSON.parse(cached);
+        for (const field of FIRESTORE_FIELDS) {
+            if (Array.isArray(parsed.firestoreFields) && parsed.firestoreFields.includes(field)) {
+                firestoreFields.add(field);
+            }
+        }
         if (parsed.contests && Array.isArray(parsed.contests) && parsed.contests.length > 0) {
             currentState.contests = parsed.contests;
         }
@@ -261,7 +265,7 @@ try {
 
 function saveLocalCache() {
     try {
-        const str = safeJsonStringify(currentState);
+        const str = safeJsonStringify({ ...currentState, firestoreFields: [...firestoreFields] });
         if (str) {
             localStorage.setItem(LOCAL_STORAGE_STATE_KEY, str);
         }
@@ -318,6 +322,7 @@ export function notifyStateChanged(force = false) {
         votesCount: (currentState.votes || []).length,
         manualThreshold: currentState.manualThreshold,
         revealMode: currentState.revealMode,
+        firestoreFields: [...firestoreFields],
         votes: currentState.votes
     });
 
@@ -363,7 +368,6 @@ export function enableHeavySync() {
         heavyListenersStarted = true;
         startHeavyListeners();
     }
-    fetchFirestoreStateDirectly();
 }
 
 let lastLocalVotingStateUpdatedAt = 0;
@@ -480,8 +484,8 @@ export async function fetchFirestoreStateDirectly() {
         try {
             const settingsSnap = await pre.settings;
             if (settingsSnap.exists()) {
-                firestoreSettingsLoaded = true;
                 const data = sanitizeFirestoreData(settingsSnap.data()) || {};
+                for (const key of SETTINGS_KEYS) if (data[key] !== undefined) firestoreFields.add(key);
                 if (data.recapVideoUrl !== undefined && currentState.recapVideoUrl !== data.recapVideoUrl) {
                     currentState.recapVideoUrl = data.recapVideoUrl;
                     stateChanged = true;
@@ -514,12 +518,13 @@ export async function fetchFirestoreStateDirectly() {
                         currentState.votingState.endsAt !== endsAtVal ||
                         currentState.votingState.sessionId !== fsState.sessionId
                     ) {
+                        firestoreFields.add('votingState');
                         currentState.votingState = {
                             status: fsState.status || 'closed',
                             endsAt: endsAtVal,
                             sessionId: fsState.sessionId || currentState.votingState.sessionId,
                             openedAt: fsState.openedAt || currentState.votingState.openedAt,
-                            updatedAt: incomingUpdatedAt || Date.now()
+                            updatedAt: incomingUpdatedAt
                         };
                         stateChanged = true;
                     }
@@ -533,6 +538,7 @@ export async function fetchFirestoreStateDirectly() {
             if (partSnap.exists()) {
                 const pData = sanitizeFirestoreData(partSnap.data());
                 if (pData && Array.isArray(pData.list) && pData.list.length > 0) {
+                    firestoreFields.add('participants');
                     if (safeJsonStringify(currentState.participants) !== safeJsonStringify(pData.list)) {
                         currentState.participants = pData.list;
                         stateChanged = true;
@@ -549,8 +555,11 @@ export async function fetchFirestoreStateDirectly() {
                 const cleaned = sanitizeFirestoreData(d.data());
                 newsItems.push({ id: d.id, ...(cleaned || {}) });
             });
-            currentState.news = sortNewsDescending(newsItems);
-            stateChanged = true;
+            if (!newsSnap.metadata.fromCache || newsItems.length) {
+                firestoreFields.add('news');
+                currentState.news = sortNewsDescending(newsItems);
+                stateChanged = true;
+            }
         } catch (e) {
             console.warn('News Firestore load error:', e);
         }
@@ -563,8 +572,11 @@ export async function fetchFirestoreStateDirectly() {
                 const cleaned = sanitizeFirestoreData(d.data());
                 contestItems.push({ id: d.id, ...(cleaned || {}) });
             });
-            currentState.contests = contestItems;
-            stateChanged = true;
+            if (!contestSnap.metadata.fromCache || contestItems.length) {
+                firestoreFields.add('contests');
+                currentState.contests = contestItems;
+                stateChanged = true;
+            }
         } catch (e) {
             console.warn('Contests Firestore load error:', e);
         }
@@ -660,18 +672,10 @@ export async function fetchFirestoreStateDirectly() {
 }
 
 function initRealtimeSync() {
-    // 1. Initial REST Fetch
-    fetchState(true);
+    initFirestoreListeners();
 
-    // 2. Immediate Direct Firestore pull
-    fetchFirestoreStateDirectly();
-
-    // 3. Server-Sent Events (работает когда рядом есть живой Node-сервер — локально
-    // или на реальном хостинге вроде Render; на чистом GitHub Pages сервера нет вообще,
-    // поэтому запрос просто не подключится, и приложение продолжит работать через
-    // прямые слушатели Firestore выше). API_BASE переписывает адрес на реальный сервер,
-    // если статика раздаётся с другого origin (см. config.js).
-    if (typeof EventSource !== 'undefined') {
+    function connectServerEvents() {
+        if (typeof EventSource === 'undefined') return;
         try {
             sseSource = new EventSource((API_BASE || '') + '/api/events');
             sseSource.onmessage = (event) => {
@@ -683,47 +687,39 @@ function initRealtimeSync() {
                         }
                     }
                     if (parsed && parsed.data) {
-                        const newData = withoutServerSettings(parsed.data);
-                        if (Array.isArray(newData.votes)) {
-                            currentState.votes = newData.votes;
-                        }
-                        if (Array.isArray(newData.news)) newData.news = keepLiveReactions(newData.news);
-                        currentState = { ...currentState, ...newData };
-                        notifyStateChanged(false);
-                        markInitialSyncDone();
+                        applyServerState(parsed.data);
                     }
                 } catch (err) {}
             };
         } catch (e) {}
     }
 
-    // 4. Polling fallback: данные и так прилетают через Firestore-слушатели и SSE, поэтому
-    // опрос лишь страхует их — раз в 20 с и только пока вкладка видна (раньше каждые 3 с,
-    // в том числе из фона; это держало сервер Render под постоянной нагрузкой).
-    setInterval(() => {
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-        fetchState(false);
-    }, 20000);
-
-    // 5. Instant refresh on PWA focus / resume / visibility change (when returning to app)
-    if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                fetchFirestoreStateDirectly();
-                fetchState(false);
-            }
-        });
-        window.addEventListener('focus', () => {
-            fetchFirestoreStateDirectly();
-            fetchState(false);
-        });
-        window.addEventListener('online', () => {
-            fetchFirestoreStateDirectly();
-        });
+    const needsServerState = () => !IS_GITHUB_PAGES || !db ||
+        !['contests', 'news', 'votingState'].every(field => firestoreFields.has(field));
+    function refreshServerState() {
+        if (needsServerState() && (!sseSource || sseSource.readyState !== EventSource.OPEN)) fetchState();
     }
 
-    // 6. Firestore Real-time Snapshot Listeners (push updates automatically without polling)
-    initFirestoreListeners();
+    // On Pages, give Firestore a head start before asking the fallback server for data.
+    const connect = () => {
+        refreshServerState();
+        connectServerEvents();
+    };
+    if (IS_GITHUB_PAGES && db) setTimeout(connect, 2500);
+    else connect();
+
+    setInterval(() => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        refreshServerState();
+    }, 60000);
+
+    // Firestore and SSE reconnect on their own. Refresh the fallback once when resuming.
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') refreshServerState();
+        });
+        window.addEventListener('online', refreshServerState);
+    }
 }
 
 function initFirestoreListeners() {
@@ -742,12 +738,13 @@ function initFirestoreListeners() {
                 }
 
                 const endsAtVal = (fsState.status === 'closed') ? null : (fsState.endsAt ? (fsState.endsAt.toDate ? fsState.endsAt.toDate().toISOString() : fsState.endsAt) : null);
+                firestoreFields.add('votingState');
                 currentState.votingState = {
                     status: fsState.status || 'closed',
                     endsAt: endsAtVal,
                     sessionId: fsState.sessionId || currentState.votingState.sessionId,
                     openedAt: fsState.openedAt || currentState.votingState.openedAt,
-                    updatedAt: incomingUpdatedAt || Date.now()
+                    updatedAt: incomingUpdatedAt
                 };
                 notifyStateChanged(false);
             }
@@ -758,8 +755,8 @@ function initFirestoreListeners() {
     try {
         onSnapshot(doc(db, "system", "settings"), (snap) => {
             if (snap.exists()) {
-                firestoreSettingsLoaded = true;
                 const data = sanitizeFirestoreData(snap.data()) || {};
+                for (const key of SETTINGS_KEYS) if (data[key] !== undefined) firestoreFields.add(key);
                 let changed = false;
                 if (data.recapVideoUrl !== undefined && currentState.recapVideoUrl !== data.recapVideoUrl) {
                     currentState.recapVideoUrl = data.recapVideoUrl;
@@ -788,6 +785,7 @@ function initFirestoreListeners() {
             if (snap.exists()) {
                 const data = sanitizeFirestoreData(snap.data());
                 if (data && Array.isArray(data.list) && data.list.length > 0) {
+                    firestoreFields.add('participants');
                     currentState.participants = data.list;
                     notifyStateChanged(false);
                     syncCurrentUserArtistStatus();
@@ -798,12 +796,14 @@ function initFirestoreListeners() {
 
     // D. News Real-time Listener (Cross-device news sync directly from collection "news")
     try {
-        onSnapshot(collection(db, "news"), (snap) => {
+        onSnapshot(collection(db, "news"), { includeMetadataChanges: true }, (snap) => {
             const newsItems = [];
             snap.forEach(d => {
                 const cleaned = sanitizeFirestoreData(d.data());
                 newsItems.push({ id: d.id, ...(cleaned || {}) });
             });
+            if (snap.metadata.fromCache && !newsItems.length) return;
+            firestoreFields.add('news');
             currentState.news = sortNewsDescending(newsItems);
             notifyStateChanged(false);
         }, (err) => console.warn('Firestore news error:', err));
@@ -811,14 +811,17 @@ function initFirestoreListeners() {
 
     // E. Contests Real-time Listener (Cross-device sync directly from collection "contests")
     try {
-        onSnapshot(collection(db, "contests"), (snap) => {
+        onSnapshot(collection(db, "contests"), { includeMetadataChanges: true }, (snap) => {
             const contestItems = [];
             snap.forEach(d => {
                 const cleaned = sanitizeFirestoreData(d.data());
                 contestItems.push({ id: d.id, ...(cleaned || {}) });
             });
+            if (snap.metadata.fromCache && !contestItems.length) return;
+            firestoreFields.add('contests');
             currentState.contests = contestItems;
             notifyStateChanged(false);
+            if (!snap.metadata.fromCache || contestItems.length) markInitialSyncDone();
             syncCurrentUserArtistStatus();
         }, (err) => console.warn('Firestore contests collection error:', err));
     } catch (e) {}
@@ -826,13 +829,15 @@ function initFirestoreListeners() {
     startHeavyListeners = () => {
     // F. Votes Real-time Listener (Cross-device real-time sync)
     try {
-        onSnapshot(collection(db, "votes"), (snap) => {
+        onSnapshot(collection(db, "votes"), { includeMetadataChanges: true }, (snap) => {
             const votesList = [];
             snap.forEach(d => {
                 const cleaned = sanitizeFirestoreData(d.data());
                 votesList.push({ id: d.id, ...(cleaned || {}) });
             });
 
+            if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+            firestoreFields.add('votes');
             currentState.votes = votesList;
             notifyStateChanged(false);
         }, (err) => console.warn('Firestore votes snapshot error:', err));
@@ -872,12 +877,14 @@ function initFirestoreListeners() {
     // ВАЖНО: currentState.artists (блоки G/H выше) — это логин-аккаунты исполнителей,
     // совсем другая сущность. Профили карьеры живут отдельно в currentState.artistProfiles.
     try {
-        onSnapshot(collection(db, "artistProfiles"), (snap) => {
+        onSnapshot(collection(db, "artistProfiles"), { includeMetadataChanges: true }, (snap) => {
             const items = [];
             snap.forEach(d => {
                 const cleaned = sanitizeFirestoreData(d.data());
                 items.push({ id: d.id, ...(cleaned || {}) });
             });
+            if (snap.metadata.fromCache && !items.length) return;
+            firestoreFields.add('artistProfiles');
             currentState.artistProfiles = items;
             notifyStateChanged(false);
         }, (err) => console.warn('Firestore artistProfiles collection error:', err));
@@ -961,107 +968,48 @@ function initFirestoreListeners() {
     } catch (e) {}
 }
 
-// ETag последнего полученного состояния: если на сервере ничего не изменилось, он отвечает
-// пустым 304 вместо всего состояния (~3 МБ с картинками), что бережёт трафик Render.
+// REST and SSE carry the same server snapshot. Apply the same precedence rules to both.
 let lastStateEtag = null;
+let stateFetchInProgress = false;
 
-async function fetchState(isInitial = false) {
+function applyServerState(snapshot) {
+    const data = withoutStaleServerFields(snapshot);
+    if (!data || typeof data !== 'object') return;
+    for (const field of ['participants', 'news', 'contests', 'artistProfiles']) {
+        if (!Array.isArray(data[field]) || !data[field].length) continue;
+        currentState[field] = field === 'news' ? keepLiveReactions(data[field]) : data[field];
+    }
+    for (const key of SETTINGS_KEYS) {
+        if (data[key] !== undefined) currentState[key] = data[key];
+    }
+    if (data.votingState && typeof data.votingState === 'object') {
+        currentState.votingState = { ...currentState.votingState, ...data.votingState };
+    }
+    if (Array.isArray(data.calendarNotes)) {
+        const notes = data.calendarNotes.filter(n => n && !['cal-1', 'cal-2', 'cal-3', 'cal-4'].includes(n.id) && !deletedCalendarNoteIds.has(n.id));
+        currentState.calendarNotes = mergeCalendarNotes(currentState.calendarNotes, notes);
+    }
+    if (Array.isArray(data.votes)) currentState.votes = mergeVotes(currentState.votes, data.votes);
+    notifyStateChanged();
+    markInitialSyncDone();
+}
+
+async function fetchState() {
+    if (stateFetchInProgress) return;
+    stateFetchInProgress = true;
     try {
-        const res = await fetch('/api/state', lastStateEtag ? { headers: { 'If-None-Match': lastStateEtag } } : {});
-        if (res.status === 304) return;
-        if (res.ok) {
-            lastStateEtag = res.headers.get('ETag') || null;
-            const data = withoutServerSettings(await res.json());
-            if (data && typeof data === 'object') {
-                let updated = false;
-
-                // Sync votingState
-                if (data.votingState && typeof data.votingState === 'object') {
-                    if (safeJsonStringify(currentState.votingState) !== safeJsonStringify(data.votingState)) {
-                        currentState.votingState = { ...currentState.votingState, ...data.votingState };
-                        updated = true;
-                    }
-                }
-
-                // Sync participants
-                if (Array.isArray(data.participants) && data.participants.length > 0) {
-                    if (safeJsonStringify(currentState.participants) !== safeJsonStringify(data.participants)) {
-                        currentState.participants = data.participants;
-                        updated = true;
-                    }
-                }
-
-                // Sync news
-                if (Array.isArray(data.news) && data.news.length > 0) {
-                    const serverNews = keepLiveReactions(data.news);
-                    if (safeJsonStringify(currentState.news) !== safeJsonStringify(serverNews)) {
-                        currentState.news = serverNews;
-                        updated = true;
-                    }
-                }
-
-                // Sync contests
-                if (Array.isArray(data.contests) && data.contests.length > 0) {
-                    if (safeJsonStringify(currentState.contests) !== safeJsonStringify(data.contests)) {
-                        currentState.contests = data.contests;
-                        updated = true;
-                    }
-                }
-
-                // Sync artist career profiles (НЕ логин-аккаунты — те в data.artists, если сервер их когда-либо пришлёт)
-                if (Array.isArray(data.artistProfiles)) {
-                    if (safeJsonStringify(currentState.artistProfiles) !== safeJsonStringify(data.artistProfiles)) {
-                        currentState.artistProfiles = data.artistProfiles;
-                        updated = true;
-                    }
-                }
-
-                // Sync calendarNotes
-                if (Array.isArray(data.calendarNotes)) {
-                    const cleanNotes = data.calendarNotes
-                        .filter(n => n && !['cal-1', 'cal-2', 'cal-3', 'cal-4'].includes(n.id) && !deletedCalendarNoteIds.has(n.id));
-                    const mergedNotes = mergeCalendarNotes(currentState.calendarNotes, cleanNotes);
-                    if (safeJsonStringify(currentState.calendarNotes) !== safeJsonStringify(mergedNotes)) {
-                        currentState.calendarNotes = mergedNotes;
-                        updated = true;
-                    }
-                }
-
-                // Sync settings
-                if (data.recapVideoUrl !== undefined && currentState.recapVideoUrl !== data.recapVideoUrl) {
-                    currentState.recapVideoUrl = data.recapVideoUrl;
-                    updated = true;
-                }
-                if (data.featuredContestId !== undefined && currentState.featuredContestId !== data.featuredContestId) {
-                    currentState.featuredContestId = data.featuredContestId;
-                    updated = true;
-                }
-                if (data.manualThreshold !== undefined && currentState.manualThreshold !== data.manualThreshold) {
-                    currentState.manualThreshold = data.manualThreshold;
-                    updated = true;
-                }
-                if (data.revealMode !== undefined && currentState.revealMode !== data.revealMode) {
-                    currentState.revealMode = data.revealMode;
-                    updated = true;
-                }
-
-                // Sync votes directly from server (merge to avoid erasing Firestore live votes)
-                if (Array.isArray(data.votes)) {
-                    const merged = mergeVotes(currentState.votes || [], data.votes);
-                    if (safeJsonStringify(currentState.votes) !== safeJsonStringify(merged)) {
-                        currentState.votes = merged;
-                        updated = true;
-                    }
-                }
-
-                if (updated || isInitial) {
-                    notifyStateChanged(isInitial);
-                }
-                markInitialSyncDone();
-            }
-        }
-    } catch (e) {
-        // Offline or static hosting
+        const res = await fetch('/api/state', {
+            headers: lastStateEtag ? { 'If-None-Match': lastStateEtag } : {},
+            signal: AbortSignal.timeout(10000)
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        lastStateEtag = res.headers.get('ETag') || null;
+        applyServerState(data);
+    } catch {
+        // Firestore remains active while the fallback server is unavailable.
+    } finally {
+        stateFetchInProgress = false;
     }
 }
 
@@ -2294,63 +2242,26 @@ export async function loginAdminServer(emailOrUsername, password) {
 // -------------------------------------------------------------
 export async function submitVote(voteData) {
     await ensureFirebaseAuth();
-    const currentUid = (auth && auth.currentUser) ? auth.currentUser.uid : null;
-    // ID голоса должен совпадать с форматом, который проверяют правила Firestore:
-    // vote_<sessionId>_<uid> (зрительский) или vote_<sessionId>_<uid>_nat (национальный)
-    const sessionId = voteData.sessionId || currentState?.votingState?.sessionId || null;
-    const voteId = (currentUid && sessionId)
-        ? `vote_${sessionId}_${currentUid}${voteData.isNational ? '_nat' : ''}`
-        : (voteData.id || ('vote_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6)));
-    const votePayload = { 
-        ...voteData, 
-        id: voteId, 
-        sessionId,
-        voterUid: currentUid || voteData.voterUid || voteData.userId || null,
-        userId: currentUid || voteData.userId || null,
-        createdAt: voteData.createdAt || new Date().toISOString() 
-    };
-
-    // 1. Direct Firestore write (primary cloud persistence for all devices)
-    let firestoreSaved = false;
-    try {
-        if (db) {
-            await setDoc(doc(db, "votes", voteId), votePayload);
-            firestoreSaved = true;
-        }
-    } catch (e) {
-        console.warn('Firestore direct vote submit error:', e);
+    const voterUid = auth?.currentUser?.uid;
+    const sessionId = voteData.sessionId;
+    if (!db || !voterUid || !sessionId) {
+        throw new Error('Не удалось подключиться к голосованию. Проверьте соединение и попробуйте ещё раз.');
     }
 
-    // 2. Local state update
-    if (!currentState.votes) currentState.votes = [];
-    const existIdx = currentState.votes.findIndex(v => v.id === voteId);
-    if (existIdx >= 0) {
-        currentState.votes[existIdx] = votePayload;
-    } else {
-        currentState.votes.push(votePayload);
-    }
-    notifyStateChanged(true);
+    const voteId = `vote_${sessionId}_${voterUid}${voteData.isNational ? '_nat' : ''}`;
+    const ref = doc(db, 'votes', voteId);
+    const votePayload = { ...voteData, id: voteId, voterUid, userId: voterUid };
+    // A retry after an interrupted response returns the original confirmed ballot.
+    const savedVote = await runTransaction(db, async transaction => {
+        const saved = await transaction.get(ref);
+        if (saved.exists()) return { ...saved.data(), id: voteId };
+        transaction.set(ref, votePayload);
+        return votePayload;
+    });
 
-    // 3. Optional local backend API save (fallback when Node server is active)
-    try {
-        const res = await fetch('/api/vote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: safeJsonStringify(votePayload)
-        });
-        if (res.ok) {
-            const data = await res.json();
-            if (data.votes && Array.isArray(data.votes)) {
-                currentState.votes = mergeVotes(currentState.votes || [], data.votes);
-                notifyStateChanged(true);
-            }
-            return data;
-        }
-    } catch (e) {
-        console.warn('API vote submit warning:', e);
-    }
-
-    return { success: true, vote: votePayload, firestoreSaved };
+    currentState.votes = mergeVotes(currentState.votes, [savedVote]);
+    notifyStateChanged();
+    return savedVote;
 }
 
 

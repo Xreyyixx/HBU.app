@@ -1,16 +1,18 @@
-const CACHE_NAME = 'harivision-v' + Date.now();
+const CACHE_NAME = 'harivision-v2';
 
 // При установке немедленно активируем новый Service Worker
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Активация: немедленно удаляем ВСЕ старые кэши
+// Новый кеш остаётся доступен после того, как браузер выгрузит воркер из памяти.
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
             return Promise.all(
-                cacheNames.map((name) => caches.delete(name))
+                cacheNames
+                    .filter(name => name.startsWith('harivision-v') && name !== CACHE_NAME)
+                    .map(name => caches.delete(name))
             );
         }).then(() => {
             return self.clients.claim();

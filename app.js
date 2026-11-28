@@ -32,7 +32,7 @@ import {
     isInitialSyncDone,
     onInitialSync
 } from './data-service.js';
-import { createArtistViews, parseRuDate, computeArtistStats } from './artist-views.js';
+import { createArtistViews, parseRuDate, computeArtistStats, esc } from './artist-views.js';
 import { createHomeSearch } from './home-search.js';
 import { renderRichText, renderRichInline } from './rich-text.js';
 
@@ -64,6 +64,7 @@ function getInitialViewFromHash() {
 }
 
 let currentPortalView = getInitialViewFromHash(); // 'home' | 'contests' | 'contest-detail' | 'news' | 'voting' | 'calendar' | 'artists' | 'artist-detail'
+let lastRenderedContentHash = '';
 let selectedContestId = null;
 if (window.location.hash.startsWith('#contest/')) {
     selectedContestId = window.location.hash.replace(/^#contest\//, '');
@@ -88,7 +89,10 @@ let calendarNotesData = [];
 // Состояние голосования
 let selectedRepresentative = null;
 let systemState = { status: 'closed', endsAt: null, sessionId: null, featuredContestId: 'auto' };
-let currentVotingSubPage = 'home'; // 'home' | 'recap' | 'voting'
+let currentVotingSubPage = 'home';
+let voteSubmitting = false;
+let voteSubmitError = '';
+const BALLOT_DRAFT_KEY = `harivision_ballot_draft_${isNational ? 'national' : 'public'}`;
 let userAllocations = {}; 
 let userName = '';
 let timerInterval = null;
@@ -442,6 +446,9 @@ class SilkRibbon {
 }
 
 if (canvas && ctx) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const mobilePointer = matchMedia('(pointer: coarse)');
+    let lastBgFrame = 0;
     for (let i = 0; i < 42; i++) embers.push(new AutumnEmber());
     for (let i = 0; i < 6; i++) glowOrbs.push(new GlowOrb());
     for (let i = 0; i < 9; i++) twinkles.push(new Twinkle());
@@ -450,7 +457,10 @@ if (canvas && ctx) {
     silkRibbons.push(new SilkRibbon('136, 19, 55', 0.5));
     silkRibbons.push(new SilkRibbon('234, 88, 12', 0.7));
 
-    function animateBg() {
+    function animateBg(now) {
+        if (!reduceMotion.matches) requestAnimationFrame(animateBg);
+        if (mobilePointer.matches && lastBgFrame && now - lastBgFrame < 31) return;
+        lastBgFrame = now;
         bgTime += 16;
         if (!bgBaseGradient) buildBaseGradient();
         ctx.fillStyle = bgBaseGradient;
@@ -472,9 +482,8 @@ if (canvas && ctx) {
         ctx.fillStyle = vg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        requestAnimationFrame(animateBg);
     }
-    animateBg();
+    requestAnimationFrame(animateBg);
 }
 
 // -------------------------------------------------------------
@@ -875,24 +884,60 @@ function formatTimer() {
 }
 
 function startTimerLoop() {
-    if (timerInterval) clearInterval(timerInterval);
+    if (timerInterval) return;
     timerInterval = setInterval(() => {
         const el = document.getElementById('voting-timer');
-        if (el) el.innerText = formatTimer();
+        if (el) el.textContent = formatTimer();
+        if (!systemState.endsAt || new Date(systemState.endsAt).getTime() <= Date.now()) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (systemState.endsAt) renderVotingCard();
+        }
     }, 1000);
 }
 
-window.updateUserName = function(val) { 
-    userName = val; 
+function saveBallotDraft() {
+    if (!systemState.sessionId) return;
+    try {
+        sessionStorage.setItem(BALLOT_DRAFT_KEY, JSON.stringify({
+            sessionId: systemState.sessionId,
+            page: currentVotingSubPage,
+            representative: selectedRepresentative,
+            allocations: userAllocations,
+            name: userName
+        }));
+    } catch {}
+}
+
+function restoreBallotDraft(sessionId) {
+    try {
+        const draft = JSON.parse(sessionStorage.getItem(BALLOT_DRAFT_KEY));
+        if (draft?.sessionId !== sessionId || !['voting', 'confirm', 'recap'].includes(draft.page)) return;
+        currentVotingSubPage = draft.page;
+        selectedRepresentative = draft.representative;
+        userAllocations = draft.allocations || {};
+        userName = draft.name || '';
+    } catch {}
+}
+
+function clearBallotDraft() {
+    try { sessionStorage.removeItem(BALLOT_DRAFT_KEY); } catch {}
+}
+
+window.updateUserName = function(val) {
+    userName = val;
+    saveBallotDraft();
 };
 
 window.selectRepresentative = function(repName) {
     selectedRepresentative = repName;
     resetAllocations();
+    saveBallotDraft();
     renderVotingCard();
 };
 
 window.changeVote = function(participantId, delta) {
+    if (currentVotingSubPage !== 'voting' || voteSubmitting) return;
     // Если артист пытается голосовать за свой номер
     if (currentAuthUser && currentAuthUser.role === 'artist') {
         const blockedIds = currentAuthUser.blockedParticipantIds || calculateBlockedIdsForArtist(currentAuthUser.artistData, participantsData);
@@ -915,6 +960,7 @@ window.changeVote = function(participantId, delta) {
     }
     
     // Плавное обновление счетчиков без пересоздания DOM инпута
+    saveBallotDraft();
     updateVoteUIOnly(participantId);
 };
 
@@ -929,11 +975,8 @@ function updateVoteUIOnly(targetParticipantId) {
         remainEl.className = `text-2xl font-black font-mono ${remainingVotes === 0 ? 'text-amber-500/50' : 'text-amber-400'}`;
     }
 
-    // Обновляем кнопку отправки
-    const submitBtn = document.getElementById('submit-vote-btn');
-    if (submitBtn) {
-        submitBtn.innerText = `Отправить ${usedVotes} ${usedVotes === 1 ? 'голос' : (usedVotes < 5 ? 'голоса' : 'голосов')}`;
-    }
+    const reviewBtn = document.getElementById('review-vote-btn');
+    if (reviewBtn) reviewBtn.disabled = usedVotes === 0;
 
     const participants = participantsData || DEFAULT_PARTICIPANTS;
     const artistBlockedIds = (currentAuthUser && currentAuthUser.role === 'artist') 
@@ -971,84 +1014,107 @@ function updateVoteUIOnly(targetParticipantId) {
 }
 
 window.navigateToVotingSubPage = function(subPage) {
+    if (voteSubmitting) return;
     currentVotingSubPage = subPage;
+    saveBallotDraft();
     renderVotingCard();
 };
 
+function getBlockedVoteIds(participants) {
+    const blocked = currentAuthUser?.role === 'artist'
+        ? currentAuthUser.blockedParticipantIds || calculateBlockedIdsForArtist(currentAuthUser.artistData, participants)
+        : [];
+    if (isNational && selectedRepresentative) {
+        const countryIds = participants
+            .filter(p => p.country?.toLowerCase() === selectedRepresentative.toLowerCase() ||
+                p.id === selectedRepresentative || p.name === selectedRepresentative)
+            .map(p => p.id);
+        return [...blocked, ...countryIds].map(String);
+    }
+    return blocked.map(String);
+}
+
+function getBallotRows() {
+    const participants = participantsData.length ? participantsData : DEFAULT_PARTICIPANTS;
+    const blocked = new Set(getBlockedVoteIds(participants));
+    return participants
+        .filter(p => !blocked.has(String(p.id)) && userAllocations[p.id] > 0)
+        .map(participant => ({ participant, count: userAllocations[participant.id] }));
+}
+
+window.reviewVote = function() {
+    if (currentVotingSubPage !== 'voting' || !getBallotRows().length) return;
+    currentVotingSubPage = 'confirm';
+    voteSubmitError = '';
+    saveBallotDraft();
+    renderVotingCard();
+    document.getElementById('vote-confirm-title')?.focus();
+};
+
+window.editVote = function() {
+    if (voteSubmitting) return;
+    currentVotingSubPage = 'voting';
+    voteSubmitError = '';
+    saveBallotDraft();
+    renderVotingCard();
+    document.getElementById('review-vote-btn')?.focus();
+};
+
 window.submitVote = async function() {
-    const inputName = document.getElementById('voter-name-input');
-    let nameValue = inputName ? inputName.value.trim() : '';
-    if (!nameValue && currentAuthUser) {
-        nameValue = currentAuthUser.displayName || currentAuthUser.login || currentAuthUser.email || '';
-    }
-    if (!nameValue) {
-        nameValue = userName.trim() || 'Зритель ' + Math.floor(100 + Math.random() * 900);
-    }
+    if (currentVotingSubPage !== 'confirm' || voteSubmitting || systemState.status !== 'open' ||
+        !systemState.sessionId || (systemState.endsAt && new Date(systemState.endsAt).getTime() <= Date.now()) ||
+        (isNational && !selectedRepresentative)) return;
 
-    if (isNational && !selectedRepresentative) {
-        alert("Пожалуйста, укажите представителя вашей страны.");
-        return;
-    }
-
-    // Блокировка собственных номеров для артиста
-    if (currentAuthUser && currentAuthUser.role === 'artist') {
-        const blockedIds = currentAuthUser.blockedParticipantIds || calculateBlockedIdsForArtist(currentAuthUser.artistData, participantsData);
-        blockedIds.forEach(bid => {
-            if (userAllocations[bid]) delete userAllocations[bid];
-        });
-    }
-
-    const totalUsed = getUsedVotesCount();
-    if (totalUsed === 0) {
-        alert("Пожалуйста, отдайте хотя бы 1 голос перед отправкой.");
-        return;
-    }
-
-    const submitBtn = document.getElementById('submit-vote-btn');
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Отправка голосов...';
-    }
-
-    try {
-        const nowIso = new Date().toISOString();
-        const voteId = 'vote_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
-        const currentUid = (currentAuthUser && currentAuthUser.uid) || (auth && auth.currentUser ? auth.currentUser.uid : null);
-        const votePayload = {
-            id: voteId,
-            voterUid: currentUid,
-            userId: currentUid,
-            voterName: nameValue,
-            allocations: { ...userAllocations },
-            totalVotesGiven: totalUsed,
-            isNational: Boolean(isNational),
-            representative: selectedRepresentative || null,
-            sessionId: systemState.sessionId || null,
-            userEmail: currentAuthUser ? currentAuthUser.email : null,
-            userRole: currentAuthUser ? currentAuthUser.role : 'user',
-            artistName: (currentAuthUser && currentAuthUser.role === 'artist') ? currentAuthUser.displayName : null,
-            createdAt: nowIso,
-            timestamp: nowIso
-        };
-
-        // Отправка голоса через универсальный сервис (Firestore + REST API + локальное состояние)
-        const result = await withLoader(submitVoteToService(votePayload), 'Отправляем ваш голос…');
-        const savedId = (result && result.vote && result.vote.id) || (result && result.voteId) || votePayload.id;
-        
-        if (savedId) {
-            localStorage.setItem('harivision_my_vote_id', String(savedId));
-        }
-        if (systemState.sessionId) {
-            localStorage.setItem('harivision_voted_session', systemState.sessionId);
-        }
+    const rows = getBallotRows();
+    const allocations = Object.fromEntries(rows.map(({ participant, count }) => [participant.id, count]));
+    const totalUsed = rows.reduce((sum, { count }) => sum + count, 0);
+    if (!totalUsed || totalUsed > TOTAL_USER_VOTES ||
+        rows.some(({ count }) => !Number.isInteger(count) || count > MAX_VOTES_PER_PARTICIPANT)) {
+        voteSubmitError = 'Проверьте распределение голосов.';
         renderVotingCard();
-    } catch (e) {
-        console.error("Submit vote error:", e);
-        alert("Ошибка при отправке голоса: " + (e.message || e));
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerText = `Отправить ${totalUsed} ${totalUsed === 1 ? 'голос' : (totalUsed < 5 ? 'голоса' : 'голосов')}`;
+        return;
+    }
+
+    const sessionId = systemState.sessionId;
+    const nowIso = new Date().toISOString();
+    const votePayload = {
+        voterName: userName.trim() || currentAuthUser?.displayName || currentAuthUser?.login ||
+            currentAuthUser?.email || 'Зритель ' + Math.floor(100 + Math.random() * 900),
+        allocations,
+        totalVotesGiven: totalUsed,
+        isNational,
+        representative: selectedRepresentative || null,
+        sessionId,
+        userEmail: currentAuthUser?.email || null,
+        userRole: currentAuthUser?.role || 'user',
+        artistName: currentAuthUser?.role === 'artist' ? currentAuthUser.displayName : null,
+        createdAt: nowIso,
+        timestamp: nowIso
+    };
+
+    voteSubmitting = true;
+    voteSubmitError = '';
+    renderVotingCard();
+    try {
+        const savedVote = await withLoader(submitVoteToService(votePayload), 'Отправляем ваши голоса…');
+        try {
+            localStorage.setItem('harivision_my_vote_id', String(savedVote.id));
+            localStorage.setItem('harivision_voted_session', sessionId);
+        } catch {}
+        if (systemState.sessionId === sessionId) {
+            currentVotingSubPage = 'home';
+            resetAllocations();
+            clearBallotDraft();
         }
+    } catch (error) {
+        console.warn('Vote submission failed:', error);
+        if (systemState.sessionId === sessionId) {
+            voteSubmitError = 'Сохранение голосов не подтверждено. Проверьте соединение и попробуйте ещё раз.';
+        }
+    } finally {
+        voteSubmitting = false;
+        renderVotingCard();
+        document.getElementById(voteSubmitError ? 'vote-submit-error' : 'vote-result-title')?.focus();
     }
 };
 
@@ -1099,21 +1165,18 @@ const homeSearch = createHomeSearch({
     }
 });
 
-// Если база молчит слишком долго (нет сети, заблокирован Firestore), перестаём ждать
-// и показываем то, что есть: пустые разделы с их обычными пояснениями.
 let dataWaitExpired = false;
-setTimeout(() => {
+function showAvailableView() {
+    if (document.querySelector('#portal-view-container[data-hbu-loading]')) renderMainView();
+}
+const dataWaitTimer = setTimeout(() => {
     dataWaitExpired = true;
-    renderMainView();
-    finishBootIfReady();
-}, 12000);
-
-// setTimeout: колбэк может прийти синхронно ещё во время загрузки модуля,
-// когда часть переменных ниже ещё не объявлена.
-onInitialSync(() => setTimeout(() => {
-    renderMainView();
-    finishBootIfReady();
-}, 0));
+    showAvailableView();
+}, 4000);
+onInitialSync(() => {
+    clearTimeout(dataWaitTimer);
+    setTimeout(showAvailableView, 0);
+});
 
 function isDataReady() {
     return dataWaitExpired || isInitialSyncDone() ||
@@ -1129,11 +1192,8 @@ function isDetailPending() {
     return false;
 }
 
-function finishBootIfReady() {
-    if (window.HBULoader && isDataReady()) window.HBULoader.finishBoot();
-}
-
 function renderMainView() {
+    lastRenderedContentHash = getVisibleStateHash();
     const container = document.getElementById('portal-view-container');
     if (!container) {
         if (document.getElementById('app-card')) {
@@ -1144,7 +1204,8 @@ function renderMainView() {
 
     updateSideMenuContests();
 
-    if (window.HBULoader && (!isDataReady() || isDetailPending())) {
+    if (window.HBULoader && currentPortalView !== 'home' && currentPortalView !== 'voting' &&
+        (!isDataReady() || isDetailPending())) {
         // Не перерисовываем тот же экран загрузки на каждое обновление состояния,
         // иначе анимация и счётчик касаний сбрасываются.
         if (container.dataset.hbuLoading !== currentPortalView) {
@@ -1197,16 +1258,12 @@ function updateSideMenuContests() {
 // -------------------------------------------------------------
 function getHomeHTML() {
     const fId = systemState.featuredContestId || 'auto';
-    let featuredContest = null;
-
-    if (fId === 'auto-live') {
-        featuredContest = contestsData.find(c => c.status === 'live') || contestsData.find(c => c.status === 'completed') || contestsData[0] || {};
-    } else if (fId !== 'auto') {
-        featuredContest = contestsData.find(c => c.id === fId) || contestsData.find(c => c.status === 'completed') || contestsData[0] || {};
-    } else {
-        // По умолчанию: последний завершённый конкурс
-        featuredContest = contestsData.find(c => c.status === 'completed') || contestsData[0] || {};
-    }
+    const recentContests = [...contestsData].sort((a, b) => contestTime(b) - contestTime(a));
+    const pinnedContest = fId === 'auto-live'
+        ? recentContests.find(c => c.status === 'live')
+        : recentContests.find(c => c.id === fId);
+    const featuredContest = pinnedContest ||
+        recentContests.find(c => c.status === 'completed') || recentContests[0] || {};
 
     const completedContests = contestsData.filter(c => c.status === 'completed');
     const sortedNews = sortNewsDescending(newsData);
@@ -2993,50 +3050,34 @@ function getVotingPageHTML() {
 // -------------------------------------------------------------
 // РЕНДЕР КАРТОЧКИ PUBLIC VOTE
 // -------------------------------------------------------------
+function hasConfirmedBallot(sessionId) {
+    if (!sessionId) return false;
+    const voterUid = auth?.currentUser?.uid || currentAuthUser?.uid;
+    const myVoteId = localStorage.getItem('harivision_my_vote_id');
+    return votesData.some(vote =>
+        vote && vote.sessionId === sessionId && Boolean(vote.isNational) === isNational &&
+        ((voterUid && (vote.voterUid === voterUid || vote.userId === voterUid)) ||
+            (myVoteId && vote.id === myVoteId))
+    );
+}
+
 function renderVotingCard() {
     const card = document.getElementById('app-card');
     if (!card) return;
+    lastRenderedContentHash = getVisibleStateHash();
 
-    const endMs = systemState.endsAt ? (typeof systemState.endsAt === 'string' ? new Date(systemState.endsAt).getTime() : (systemState.endsAt.toMillis ? systemState.endsAt.toMillis() : new Date(systemState.endsAt).getTime())) : null;
+    const endMs = systemState.endsAt ? new Date(systemState.endsAt).getTime() : null;
     const isExpired = endMs && (endMs <= Date.now());
     const currentSessionId = systemState.sessionId;
-    const myVoteId = localStorage.getItem('harivision_my_vote_id');
-    const myVoteExistsInCurrentSession = (votesData || []).some(v => {
-        if (!v) return false;
-        if (v.sessionId && currentSessionId && v.sessionId !== currentSessionId) return false;
-        if (myVoteId && String(v.id) === String(myVoteId)) return true;
-        if (currentAuthUser && (v.userId === currentAuthUser.uid || (v.userEmail && v.userEmail === currentAuthUser.email))) return true;
-        return false;
-    });
-
-    const hasVotedFlag = localStorage.getItem('harivision_voted_session') === currentSessionId && currentSessionId;
-    // Если голос был аннулирован админом (не найден в списке голосов), сбрасываем признак голосования и разрешаем повторно проголосовать
-    let hasVotedInCurrentSession = false;
-    if (hasVotedFlag) {
-        if (myVoteExistsInCurrentSession || (votesData && votesData.length === 0)) {
-            // Если голосов вообще 0 (сброс) или голос есть в сессии
-            hasVotedInCurrentSession = myVoteExistsInCurrentSession;
-            if (!myVoteExistsInCurrentSession) {
-                localStorage.removeItem('harivision_voted_session');
-                localStorage.removeItem('harivision_my_vote_id');
-            }
-        } else {
-            hasVotedInCurrentSession = myVoteExistsInCurrentSession;
-            if (!myVoteExistsInCurrentSession) {
-                localStorage.removeItem('harivision_voted_session');
-                localStorage.removeItem('harivision_my_vote_id');
-            }
-        }
-    }
 
     // 1. Экран завершения
-    if (hasVotedInCurrentSession) {
+    if (hasConfirmedBallot(currentSessionId)) {
         card.innerHTML = `
             <div class="flex flex-col items-center text-center my-auto py-8 page-fade">
                 <div class="w-16 h-16 bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 text-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.2)] rounded-2xl">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 </div>
-                <h2 class="text-xl md:text-2xl font-black text-white uppercase tracking-widest mb-1">Спасибо за ваш голос!</h2>
+                <h2 id="vote-result-title" tabindex="-1" class="text-xl md:text-2xl font-black text-white uppercase tracking-widest mb-1">Спасибо за ваш голос!</h2>
                 <p class="text-xs text-amber-200/80 font-medium mb-6">Ваши голоса были успешно приняты.</p>
                 <div class="border-t border-amber-500/15 pt-4 w-full max-w-sm">
                     <p class="text-xs text-slate-400 font-medium tracking-wide">Наслаждайтесь остальной частью HariVision Performance Contest.</p>
@@ -3139,6 +3180,35 @@ function renderVotingCard() {
             </div>
         `;
     } 
+    else if (currentVotingSubPage === 'confirm') {
+        const rows = getBallotRows();
+        const total = rows.reduce((sum, { count }) => sum + count, 0);
+        card.innerHTML = `
+            <section class="flex flex-col gap-5" aria-labelledby="vote-confirm-title">
+                <header class="border-b border-amber-500/15 pb-4">
+                    <h2 id="vote-confirm-title" tabindex="-1" class="text-2xl font-black text-white">Вы подтверждаете свои голоса?</h2>
+                    ${isNational ? `<p class="mt-2 text-sm text-slate-300">От имени страны: ${esc(selectedRepresentative)}</p>` : ''}
+                </header>
+                <ul class="flex flex-col gap-2">
+                    ${rows.map(({ participant: p, count }) => `
+                        <li class="flex items-center justify-between gap-4 bg-[#16070b] border border-amber-500/20 p-3 rounded-xl">
+                            <div>
+                                <p class="text-sm font-bold text-white">${esc([p.flag, p.artist || p.name || p.country].filter(Boolean).join(' '))}</p>
+                                ${p.song ? `<p class="text-sm text-slate-300">«${esc(p.song)}»</p>` : ''}
+                            </div>
+                            <span class="text-sm font-bold text-amber-400">Голоса: ${count}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+                <p class="text-sm text-amber-300">Всего голосов: <strong>${total} из ${TOTAL_USER_VOTES}</strong></p>
+                ${voteSubmitError ? `<p id="vote-submit-error" tabindex="-1" role="alert" class="text-sm text-rose-300">${esc(voteSubmitError)}</p>` : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <button type="button" onclick="editVote()" ${voteSubmitting ? 'disabled' : ''} class="border border-amber-500/25 rounded-xl px-4 py-3 text-sm font-bold text-amber-300">Изменить голоса</button>
+                    <button type="button" id="submit-vote-btn" onclick="submitVote()" ${voteSubmitting || !total || !currentSessionId ? 'disabled' : ''} class="bg-amber-500 rounded-xl px-4 py-3 text-sm font-black text-slate-950">${voteSubmitting ? 'Отправляем…' : 'Отправить голоса'}</button>
+                </div>
+            </section>
+        `;
+    }
     // 5. Экран выбора номеров и распределения
     else if (currentVotingSubPage === 'voting') {
         const participants = participantsData || DEFAULT_PARTICIPANTS;
@@ -3176,15 +3246,7 @@ function renderVotingCard() {
             return;
         }
 
-        let blockedIds = [];
-
-        if (isNational && selectedRepresentative) {
-            blockedIds = participants
-                .filter(p => (p.country && p.country.toLowerCase() === selectedRepresentative.toLowerCase()) || p.id === selectedRepresentative || p.name === selectedRepresentative)
-                .map(p => p.id);
-        } else if (currentAuthUser && currentAuthUser.role === 'artist') {
-            blockedIds = currentAuthUser.blockedParticipantIds || calculateBlockedIdsForArtist(currentAuthUser.artistData, participants);
-        }
+        const blockedIds = getBlockedVoteIds(participants);
 
         const usedVotes = getUsedVotesCount();
         const remainingVotes = TOTAL_USER_VOTES - usedVotes;
@@ -3238,7 +3300,7 @@ function renderVotingCard() {
 
                 <div class="bg-[#16070b] border border-amber-500/20 p-3.5 rounded-xl">
                     <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Ваше имя / Псевдоним</label>
-                    <input type="text" id="voter-name-input" value="${currentAuthUser ? currentAuthUser.displayName : userName}" oninput="updateUserName(this.value)" placeholder="Введите ваше имя..." class="w-full bg-[#0a0305] border border-amber-500/20 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 rounded-lg" />
+                    <input type="text" id="voter-name-input" value="${esc(userName || currentAuthUser?.displayName || '')}" oninput="updateUserName(this.value)" placeholder="Введите ваше имя..." class="w-full bg-[#0a0305] border border-amber-500/20 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 rounded-lg" />
                 </div>
 
                 <div class="bg-[#16070b] border border-amber-500/20 p-3.5 rounded-xl flex items-center justify-between">
@@ -3251,7 +3313,7 @@ function renderVotingCard() {
 
                 <div class="space-y-2 max-h-[290px] overflow-y-auto pr-1">
                     ${participants.map((p, idx) => {
-                        const isBlocked = blockedIds.includes(p.id);
+                        const isBlocked = blockedIds.includes(String(p.id));
                         const displayNumber = p.number || (idx + 1);
                         const displayName = p.name || `Number ${displayNumber}`;
 
@@ -3300,8 +3362,8 @@ function renderVotingCard() {
                 </div>
 
                 <div class="pt-2 border-t border-amber-500/15">
-                    <button id="submit-vote-btn" onclick="submitVote()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs uppercase tracking-widest py-3.5 transition shadow-lg rounded-xl cursor-pointer">
-                        Отправить ${usedVotes} ${usedVotes === 1 ? 'голос' : (usedVotes < 5 ? 'голоса' : 'голосов')}
+                    <button type="button" id="review-vote-btn" onclick="reviewVote()" ${usedVotes ? '' : 'disabled'} class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs uppercase tracking-widest py-3.5 transition shadow-lg rounded-xl cursor-pointer">
+                        Проверить голоса
                     </button>
                 </div>
             </div>
@@ -3312,7 +3374,35 @@ function renderVotingCard() {
 // -------------------------------------------------------------
 // ИНИЦИАЛИЗАЦИЯ И ПОДПИСКА НА СОСТОЯНИЕ (БЕЗ МЕРЦАНИЯ)
 // -------------------------------------------------------------
-let lastRenderedContentHash = '';
+function getVisibleStateHash() {
+    if (viewingVotingPage()) {
+        return safeJsonStringify([
+            systemState.status, systemState.sessionId, systemState.endsAt, systemState.recapVideoUrl,
+            participantsData, hasConfirmedBallot(systemState.sessionId)
+        ]);
+    }
+    const newsContent = () => newsData.map(({ reactions, ...article }) => article);
+    switch (currentPortalView) {
+        case 'home':
+            return safeJsonStringify([contestsData, newsContent(), systemState.featuredContestId]);
+        case 'contests':
+        case 'contest-detail':
+            return safeJsonStringify(contestsData);
+        case 'news':
+            return safeJsonStringify(newsContent());
+        case 'calendar':
+            return safeJsonStringify([calendarNotesData, contestsData]);
+        case 'artists':
+        case 'artist-detail':
+            return safeJsonStringify([artistProfilesData, contestsData]);
+        default:
+            return '';
+    }
+}
+
+function viewingVotingPage() {
+    return isNational || currentPortalView === 'voting';
+}
 
 // Переменные для отслеживания событий и отправки уведомлений
 let isInitialStateLoad = true;
@@ -3352,17 +3442,23 @@ subscribeState((state) => {
     participantsData = (Array.isArray(state.participants) && state.participants.length > 0) ? state.participants : (participantsData.length ? participantsData : DEFAULT_PARTICIPANTS);
     votesData = state.votes || [];
     // Начальный вид по хэшу (#voting) или национальная страница: тяжёлую синхронизацию включаем сразу.
-    if (isNational || currentPortalView === 'voting') enableHeavySync();
+    if (viewingVotingPage()) enableHeavySync();
     calendarNotesData = state.calendarNotes || [];
 
     const newVotingState = state.votingState || { status: 'closed', endsAt: null, sessionId: null };
     const savedSession = localStorage.getItem('harivision_voted_session');
 
-    if (newVotingState.sessionId && savedSession && savedSession !== newVotingState.sessionId) {
-        localStorage.removeItem('harivision_voted_session');
+    if (newVotingState.sessionId && newVotingState.sessionId !== prevSession) {
+        currentVotingSubPage = 'home';
+        voteSubmitError = '';
         resetAllocations();
         userName = '';
         selectedRepresentative = null;
+        restoreBallotDraft(newVotingState.sessionId);
+        if (savedSession && savedSession !== newVotingState.sessionId) {
+            localStorage.removeItem('harivision_voted_session');
+            localStorage.removeItem('harivision_my_vote_id');
+        }
     }
 
     // Системные уведомления при изменении статуса и публикации новостей
@@ -3420,13 +3516,16 @@ subscribeState((state) => {
         renderModalReactions(activeModalNewsId);
     }
 
-    // Обновляем реакции на всех видимых карточках новостей
-    (state.news || []).forEach(art => {
-        const cardReactionsEls = document.querySelectorAll(`[id="news-card-reactions-${art.id}"]`);
-        cardReactionsEls.forEach(el => {
-            el.outerHTML = renderNewsCardReactionsHTML(art);
-        });
-    });
+    // Обновляем счётчики реакций без перерисовки карточек.
+    for (const article of newsData) {
+        const reactions = document.getElementById(`news-card-reactions-${article.id}`);
+        if (!reactions) continue;
+        const next = safeJsonStringify(article.reactions || {});
+        if (reactions.dataset.renderedReactions === next) continue;
+        reactions.outerHTML = renderNewsCardReactionsHTML(article);
+        const updated = document.getElementById(`news-card-reactions-${article.id}`);
+        if (updated) updated.dataset.renderedReactions = next;
+    }
 
     // Обновляем бейдж в шапке
     const badge = document.getElementById('header-vote-badge');
@@ -3442,39 +3541,21 @@ subscribeState((state) => {
         }
     }
 
-    // Проверяем, изменился ли контент (новости, конкурсы, баннер, участники)
-    const currentContentHash = safeJsonStringify({
-        contests: contestsData,
-        news: newsData,
-        artistProfiles: artistProfilesData,
-        participants: participantsData,
-        recapUrl: systemState.recapVideoUrl,
-        featuredId: systemState.featuredContestId,
-        voteStatus: systemState.status,
-        calendar: calendarNotesData
-    });
+    const viewingBallot = viewingVotingPage();
+    const currentContentHash = getVisibleStateHash();
 
     if (currentContentHash !== lastRenderedContentHash) {
         lastRenderedContentHash = currentContentHash;
-        if (currentPortalView === 'voting' || isNational) {
+        if (viewingBallot) {
             renderVotingCard();
         } else {
             renderMainView();
         }
-    } else if (currentPortalView === 'voting' || isNational) {
-        if (prevStatus !== systemState.status || prevSession !== systemState.sessionId) {
-            renderVotingCard();
-        }
     }
-    finishBootIfReady();
 });
 
 // Первоначальный рендер
 renderMainView();
-if (isNational || currentPortalView === 'voting') {
-    renderVotingCard();
-}
-finishBootIfReady();
 
 // Инициализация отображения статуса уведомлений и фоновой подписки Web Push
 updateNotificationUI();

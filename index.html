@@ -56,6 +56,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="modulepreload" href="app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js">
@@ -77,6 +78,8 @@
             overflow-x: hidden;
         }
         .page-fade { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        #portal-view-container .page-fade { animation: none; }
+        #app-card button:disabled { opacity: 0.55; cursor: not-allowed; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .heart-poly { filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.45)); }
         ::-webkit-scrollbar { width: 6px; }
@@ -87,7 +90,10 @@
     </style>
 </head>
 <body class="relative min-h-screen flex flex-col justify-between p-3 sm:p-5 md:p-8 select-none text-slate-100">
-    <script src="loader.js"></script>
+    <script src="loader.js" data-boot="off" defer></script>
+    <script>
+        window.navigateToView = view => { window.location.hash = view === 'home' ? '' : view; };
+    </script>
     <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
     <!-- Top Header Bar -->
@@ -240,7 +246,11 @@
     <main class="relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-grow my-auto">
         <!-- Main Application View Container -->
         <div id="portal-view-container" class="w-full">
-            <!-- Dynamic views: Home, Contests, News, Voting will be rendered here -->
+            <section class="bg-[#0d0408] border border-amber-500/20 rounded-3xl p-6 md:p-10">
+                <h1 class="text-3xl font-black text-white">HariVision</h1>
+                <p id="portal-start-status" class="mt-3 text-sm text-slate-300" role="status">Загружаем сезоны, новости и голосование…</p>
+                <noscript>Включите JavaScript, чтобы открыть разделы HariVision.</noscript>
+            </section>
         </div>
     </main>
 
@@ -414,11 +424,15 @@
     <!-- Service Worker for PWA -->
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').then(reg => {
-                reg.update();
-            }).catch(err => console.warn('SW registration error:', err));
+            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration error:', err));
         }
     </script>
-    <script type="module" src="app.js"></script>
+    <script type="module">
+        import('./app.js').catch(error => {
+            console.error('HBU startup error:', error);
+            const status = document.getElementById('portal-start-status');
+            if (status) status.textContent = 'Не удалось загрузить разделы. Проверьте подключение и обновите страницу.';
+        });
+    </script>
 </body>
 </html>
