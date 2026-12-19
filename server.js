@@ -69,6 +69,7 @@ app.use((req, res, next) => {
     }
     next();
 });
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { dotfiles: 'deny' }));
 app.use(express.static(__dirname, { dotfiles: 'deny', index: 'index.html' }));
 
 // Хранилище данных

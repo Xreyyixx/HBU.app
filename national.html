@@ -45,113 +45,118 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#060204">
+    <meta name="theme-color" content="#07080a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="HariVision">
     <link rel="apple-touch-icon" href="/icons/HBU_icon_192.png">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="loader.css">
     <link rel="modulepreload" href="app.js">
     <link rel="stylesheet" href="rich-text.css">
     <link rel="stylesheet" href="tailwind.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #060204;
-            color: #f8fafc;
+            font-family: 'Manrope', sans-serif;
+            background-color: #07080a;
+            color: #fbf4ec;
             overflow-x: hidden;
         }
         .page-fade { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         #app-card.page-fade, #app-card .page-fade { animation: none; }
         #app-card button:disabled { opacity: 0.55; cursor: not-allowed; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .heart-poly { filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.4)); }
+        .heart-poly { filter: drop-shadow(0 2px 8px rgba(207, 36, 83, 0.38)); }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
-        ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb { background: rgba(245, 203, 153, 0.25); border-radius: 9999px; }
     </style>
 </head>
 <body class="relative min-h-screen flex flex-col items-center justify-between p-4 md:p-8 select-none">
     <script src="loader.js" data-boot="off" defer></script>
     <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    <header class="relative z-10 w-full max-w-3xl mx-auto flex items-center justify-between pt-2 pb-4 mb-2">
+    <header class="relative z-10 w-full max-w-3xl mx-auto flex items-center justify-between pt-2 pb-4 mb-3 border-b border-amber-300/15">
         <a href="index.html" class="flex items-center gap-3">
-            <div class="w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse shadow-[0_0_10px_#f59e0b]"></div>
-            <span class="text-xs font-black tracking-[0.25em] text-amber-200/90 uppercase">HariVision <span class="text-amber-500">2026</span></span>
+            <div class="logo-badge w-8 h-8 flex items-center justify-center bg-[#161016] border border-amber-300/25 rounded-xl shrink-0">
+                <svg class="w-4 h-4 heart-poly" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12,6 7.5,3.5 3,7.5 12,12.5" fill="#d42657" />
+                    <polygon points="12,6 12,12.5 21,7.5 16.5,3.5" fill="#f6d0a4" />
+                    <polygon points="3,7.5 12,21.5 12,12.5" fill="#8f1035" />
+                    <polygon points="21,7.5 12,12.5 12,21.5" fill="#1b7454" />
+                </svg>
+            </div>
+            <div class="flex flex-col leading-none">
+                <span class="hbu-wordmark text-xl">Hari<span class="hbu-prism-v">V</span>ision</span>
+                <span class="text-[9px] font-semibold text-amber-300/75 tracking-[0.22em] uppercase mt-0.5">Национальное голосование</span>
+            </div>
         </a>
         <div class="flex items-center gap-3">
-            <button id="header-notification-btn" onclick="handleNotificationToggle()" class="relative p-2 rounded-xl bg-[#16070b] hover:bg-amber-500/20 active:scale-95 border border-amber-500/20 text-slate-300 hover:text-amber-300 transition shadow-md flex items-center justify-center focus:outline-none" title="Уведомления о голосовании" aria-label="Уведомления">
+            <button id="header-notification-btn" onclick="handleNotificationToggle()" class="relative p-2 rounded-xl bg-[#161016] hover:bg-amber-300/15 active:scale-95 border border-amber-300/20 text-slate-300 hover:text-amber-200 transition shadow-md flex items-center justify-center focus:outline-none" title="Уведомления о голосовании" aria-label="Уведомления">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                 </svg>
-                <span id="header-notif-indicator" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="header-notif-indicator" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-300"></span>
             </button>
-            <a href="index.html" class="text-[10px] font-bold tracking-wider text-amber-400/80 hover:text-amber-300 uppercase flex items-center gap-1">
+            <a href="index.html" class="text-[11px] font-semibold tracking-wider text-amber-300 hover:text-amber-100 uppercase flex items-center gap-1 whitespace-nowrap transition">
                 <span>&larr;</span>
                 <span>Главное меню</span>
             </a>
-            <div class="text-[10px] font-bold tracking-[0.2em] text-amber-500/60 uppercase bg-amber-500/5 px-3 py-1.5 rounded-full border border-amber-500/10">
-                National Voting
-            </div>
         </div>
     </header>
 
     <main class="relative z-10 w-full max-w-3xl mx-auto flex flex-col justify-between flex-grow my-auto">
-        <section id="app-card" class="w-full my-auto bg-[#0d0408]/85 backdrop-blur-2xl p-6 md:p-10 border border-amber-500/20 shadow-[0_30px_90px_rgba(0,0,0,0.95)] min-h-[580px] flex flex-col justify-between transition-all duration-700 rounded-3xl page-fade">
+        <section id="app-card" class="hbu-aurora relative w-full my-auto bg-[#0e0b0f]/90 backdrop-blur-2xl p-6 md:p-10 border border-amber-300/20 shadow-[0_30px_90px_rgba(0,0,0,0.92)] min-h-[580px] flex flex-col justify-between transition-all duration-700 rounded-2xl page-fade">
             <p id="portal-start-status" class="text-sm text-slate-300" role="status">Загружаем национальное голосование…</p>
         </section>
     </main>
 
     <!-- User & Artist Auth Modal (Вход / Регистрация) -->
     <div id="auth-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-[#0d0408] border border-amber-500/30 w-full max-w-md p-6 sm:p-8 flex flex-col gap-5 rounded-3xl shadow-[0_20px_70px_rgba(0,0,0,0.9)] page-fade">
+        <div class="bg-[#0e0b0f] border border-amber-300/25 w-full max-w-md p-6 sm:p-8 flex flex-col gap-5 rounded-2xl shadow-[0_20px_70px_rgba(0,0,0,0.9)] page-fade">
             <!-- Modal Header -->
-            <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
-                <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 bg-amber-500/10 border border-amber-500/30 flex items-center justify-center rounded-xl">
-                        <span class="text-amber-400 text-sm">👤</span>
-                    </div>
-                    <span class="text-xs font-black tracking-widest text-white uppercase" id="auth-modal-title">Авторизация</span>
-                </div>
-                <button onclick="closeAuthModal()" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white bg-[#16070b] border border-amber-500/20 rounded-xl transition font-bold text-sm">✕</button>
+            <div class="flex items-center justify-between border-b border-amber-300/18 pb-3">
+                <span class="hbu-display text-lg text-amber-50" id="auth-modal-title">Авторизация</span>
+                <button onclick="closeAuthModal()" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-amber-50 bg-[#161016] border border-amber-300/20 rounded-xl transition font-bold text-sm">✕</button>
             </div>
 
             <!-- Subtitle Prompt -->
-            <div id="auth-modal-prompt" class="text-xs text-amber-200/80 font-medium">
+            <div id="auth-modal-prompt" class="text-xs text-amber-100/80 font-medium">
                 Войдите под своим логином или зарегистрируйтесь для участия в голосовании.
             </div>
 
             <!-- Tabs: Вход / Регистрация -->
-            <div class="flex bg-[#16070b] p-1 rounded-2xl border border-amber-500/20">
-                <button id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500 text-slate-950 shadow-md transition">
+            <div class="flex bg-[#161016] p-1 rounded-xl border border-amber-300/18">
+                <button id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-300 text-[#12090d] shadow-md transition">
                     Вход
                 </button>
-                <button id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition">
+                <button id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-amber-50 transition">
                     Регистрация
                 </button>
             </div>
 
             <!-- Error container -->
-            <div id="auth-form-error" class="hidden text-xs text-rose-400 bg-rose-950/40 p-3 rounded-xl border border-rose-500/30 font-medium"></div>
+            <div id="auth-form-error" class="hidden text-xs text-rose-300 bg-crimson-950/60 p-3 rounded-xl border border-crimson-500/35 font-medium"></div>
 
             <!-- Tab 1: Form Login -->
             <form id="auth-login-form" onsubmit="handleAuthLoginSubmit(event)" class="flex flex-col gap-3.5">
                 <div>
-                    <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Логин или Email</label>
-                    <input type="text" id="auth-login-identifier" required placeholder="Введите ваш логин или почту..." class="w-full bg-[#16070b] border border-amber-500/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 rounded-xl" />
+                    <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Логин или Email</label>
+                    <input type="text" id="auth-login-identifier" required placeholder="Введите ваш логин или почту..." class="w-full bg-[#161016] border border-amber-300/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 rounded-xl" />
                     <span class="text-[10px] text-slate-500 mt-1 block">Артисты могут вводить логин без @ (например, austria или p1)</span>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Пароль</label>
-                    <input type="password" id="auth-login-password" required placeholder="••••••••" class="w-full bg-[#16070b] border border-amber-500/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 rounded-xl" />
+                    <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Пароль</label>
+                    <input type="password" id="auth-login-password" required placeholder="••••••••" class="w-full bg-[#161016] border border-amber-300/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 rounded-xl" />
                 </div>
 
-                <button type="submit" id="auth-login-submit-btn" class="w-full mt-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-widest py-3.5 transition shadow-lg rounded-xl">
+                <button type="submit" id="auth-login-submit-btn" class="hbu-cta-primary w-full mt-2 text-xs uppercase tracking-widest py-3.5 rounded-xl">
                     Войти
                 </button>
             </form>
@@ -159,21 +164,21 @@
             <!-- Tab 2: Form Register -->
             <form id="auth-register-form" onsubmit="handleAuthRegisterSubmit(event)" class="hidden flex flex-col gap-3.5">
                 <div>
-                    <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Ваше имя / Никнейм</label>
-                    <input type="text" id="auth-register-name" placeholder="Как вас называть..." class="w-full bg-[#16070b] border border-amber-500/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 rounded-xl" />
+                    <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Ваше имя / Никнейм</label>
+                    <input type="text" id="auth-register-name" placeholder="Как вас называть..." class="w-full bg-[#161016] border border-amber-300/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 rounded-xl" />
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Email или логин</label>
-                    <input type="text" id="auth-register-identifier" required placeholder="user@example.com или nickname..." class="w-full bg-[#16070b] border border-amber-500/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 rounded-xl" />
+                    <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Email или логин</label>
+                    <input type="text" id="auth-register-identifier" required placeholder="user@example.com или nickname..." class="w-full bg-[#161016] border border-amber-300/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 rounded-xl" />
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1.5">Пароль (минимум 6 символов)</label>
-                    <input type="password" id="auth-register-password" required minlength="6" placeholder="••••••••" class="w-full bg-[#16070b] border border-amber-500/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 rounded-xl" />
+                    <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Пароль (минимум 6 символов)</label>
+                    <input type="password" id="auth-register-password" required minlength="6" placeholder="••••••••" class="w-full bg-[#161016] border border-amber-300/20 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 rounded-xl" />
                 </div>
 
-                <button type="submit" id="auth-register-submit-btn" class="w-full mt-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-widest py-3.5 transition shadow-lg rounded-xl">
+                <button type="submit" id="auth-register-submit-btn" class="hbu-cta-primary w-full mt-2 text-xs uppercase tracking-widest py-3.5 rounded-xl">
                     Зарегистрироваться
                 </button>
             </form>

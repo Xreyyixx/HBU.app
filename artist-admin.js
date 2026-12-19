@@ -56,7 +56,7 @@ function compressImage(file, maxSide, quality) {
                 canvas.width = w;
                 canvas.height = h;
                 const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#0d0408'; // прозрачный PNG не должен превращаться в чёрный квадрат без фона
+                ctx.fillStyle = '#0e0b0f'; // прозрачный PNG не должен превращаться в чёрный квадрат без фона
                 ctx.fillRect(0, 0, w, h);
                 ctx.drawImage(img, 0, 0, w, h);
                 resolve(canvas.toDataURL('image/jpeg', quality));
@@ -106,8 +106,8 @@ export function initArtistAdmin(deps) {
                 (a.tables || []).length ? `${(a.tables || []).length} табл.` : ''
             ].filter(Boolean).join(' · ');
             return `
-            <div class="bg-[#0d0408]/90 border border-amber-500/20 p-5 rounded-3xl backdrop-blur-xl flex items-center gap-4 shadow-lg">
-                <div class="w-16 h-16 rounded-2xl overflow-hidden bg-[#16070b] border border-amber-500/20 flex-shrink-0">
+            <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-5 rounded-3xl backdrop-blur-xl flex items-center gap-4 shadow-lg">
+                <div class="w-16 h-16 rounded-2xl overflow-hidden bg-[#161016] border border-amber-500/20 flex-shrink-0">
                     ${a.photo ? `<img src="${esc(a.photo)}" alt="" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-lg">🎤</div>`}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -116,7 +116,7 @@ export function initArtistAdmin(deps) {
                     <div class="text-[10px] text-slate-400 font-mono mt-1">${linked} из сезонов · ${manual} вручную${extras ? ' · ' + extras : ''}</div>
                 </div>
                 <div class="flex flex-col gap-1.5 flex-shrink-0">
-                    <button onclick="openArtistEditorModal('${safeId(a.id)}')" class="px-3 py-1.5 bg-[#16070b] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[10px] uppercase rounded-lg transition">Редактировать</button>
+                    <button onclick="openArtistEditorModal('${safeId(a.id)}')" class="px-3 py-1.5 bg-[#161016] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[10px] uppercase rounded-lg transition">Редактировать</button>
                     <button onclick="deleteAdminArtist('${safeId(a.id)}')" class="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold text-[10px] uppercase rounded-lg transition">Удалить</button>
                 </div>
             </div>`;
@@ -290,7 +290,7 @@ export function initArtistAdmin(deps) {
         el.innerHTML = items.map(({ p, idx, contest }) => {
             const k = `${safeId(contest.id)}-${idx}`;
             return `
-            <div class="bg-[#16070b] border border-amber-500/15 rounded-xl p-3 flex flex-col gap-2">
+            <div class="bg-[#161016] border border-amber-500/15 rounded-xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="text-[11px] text-slate-200">
                         <span class="text-amber-400 font-mono">${esc(contest.date || '')}</span>
@@ -305,20 +305,20 @@ export function initArtistAdmin(deps) {
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <div class="sm:col-span-3">
                         <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Песня / номер</label>
-                        <input id="lp-${k}-song" type="text" value="${esc(p.song || '')}" class="w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg" />
+                        <input id="lp-${k}-song" type="text" value="${esc(p.song || '')}" class="w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg" />
                     </div>
                     <div>
                         <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Место</label>
-                        <input id="lp-${k}-rank" type="number" min="1" value="${p.rank !== undefined && p.rank !== null ? esc(p.rank) : ''}" class="w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
+                        <input id="lp-${k}-rank" type="number" min="1" value="${p.rank !== undefined && p.rank !== null ? esc(p.rank) : ''}" class="w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
                     </div>
                 </div>
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">🎤 Ссылка на плеер: полное выступление</label>
-                    <input id="lp-${k}-perf" type="text" value="${esc(p.performanceVideo || '')}" placeholder="https://rutube.ru/play/embed/… · YouTube · VK · .mp4" class="w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono" />
+                    <input id="lp-${k}-perf" type="text" value="${esc(p.performanceVideo || '')}" placeholder="https://rutube.ru/play/embed/… · YouTube · VK · .mp4" class="w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono" />
                 </div>
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">🎬 Ссылка на плеер: видео-открытка</label>
-                    <input id="lp-${k}-post" type="text" value="${esc(p.postcardVideo || '')}" placeholder="https://rutube.ru/play/embed/…" class="w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono" />
+                    <input id="lp-${k}-post" type="text" value="${esc(p.postcardVideo || '')}" placeholder="https://rutube.ru/play/embed/…" class="w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono" />
                 </div>
                 <div class="flex justify-end">
                     <button type="button" onclick="saveLinkedArtistPerformance('${safeId(contest.id)}', ${idx})" class="px-3.5 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-[10px] uppercase rounded-lg transition">💾 Сохранить в сезоне</button>
@@ -379,14 +379,14 @@ export function initArtistAdmin(deps) {
         const box = $('artist-import-result');
         box.classList.remove('hidden');
         if (importCandidates.length === 0) {
-            box.innerHTML = `<div class="text-[11px] text-slate-400 bg-[#16070b] border border-amber-500/15 rounded-xl px-3 py-2.5">Новых записей с именем «${esc($('artist-input-name').value.trim())}» в сезонах не найдено (уже привязанные не показываются).</div>`;
+            box.innerHTML = `<div class="text-[11px] text-slate-400 bg-[#161016] border border-amber-500/15 rounded-xl px-3 py-2.5">Новых записей с именем «${esc($('artist-input-name').value.trim())}» в сезонах не найдено (уже привязанные не показываются).</div>`;
             return;
         }
         box.innerHTML = `
             <div class="text-[11px] text-slate-300">Найдено записей: <b class="text-amber-400">${importCandidates.length}</b>. Точные совпадения отмечены заранее; частичные (имя входит в другое) проверьте глазами.</div>
             <div class="flex flex-col gap-1.5">
                 ${importCandidates.map((it, i) => `
-                    <label class="flex items-center gap-2.5 bg-[#16070b] border border-amber-500/15 rounded-xl px-3 py-2 cursor-pointer hover:border-amber-500/40 transition">
+                    <label class="flex items-center gap-2.5 bg-[#161016] border border-amber-500/15 rounded-xl px-3 py-2 cursor-pointer hover:border-amber-500/40 transition">
                         <input type="checkbox" data-import-idx="${i}" ${it.exact ? 'checked' : ''} class="w-4 h-4 accent-amber-500" />
                         <span class="text-[11px] text-slate-200 flex-1 min-w-0">
                             <span class="text-amber-400 font-mono">${esc(it.c.date || '')}</span> · <b>${esc(it.c.title || it.c.id)}</b>
@@ -460,10 +460,10 @@ export function initArtistAdmin(deps) {
     // ВЫСТУПЛЕНИЯ: ручные записи
     // ------------------------------------------------------------------
     function manualCard(m, i) {
-        const inp = 'w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400';
+        const inp = 'w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400';
         const lbl = 'text-[9px] text-slate-400 uppercase font-bold block mb-0.5';
         return `
-        <div class="bg-[#16070b] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="bg-[#161016] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-mono font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">Ручная запись #${i + 1}</span>
                 <button type="button" onclick="removeArtistManualPerformance(${i})" class="text-[10px] font-bold text-rose-400 hover:text-rose-300 uppercase">✕ Удалить</button>
@@ -557,7 +557,7 @@ export function initArtistAdmin(deps) {
         if (!el || !editing) return;
         el.innerHTML = editing.manual.length
             ? editing.manual.map(manualCard).join('')
-            : `<div class="text-[11px] text-slate-500 italic bg-[#16070b]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-4 text-center">Ручных записей нет.</div>`;
+            : `<div class="text-[11px] text-slate-500 italic bg-[#161016]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-4 text-center">Ручных записей нет.</div>`;
     }
 
     window.addArtistManualPerformance = function () {
@@ -614,9 +614,9 @@ export function initArtistAdmin(deps) {
     // ДИАГРАММЫ
     // ------------------------------------------------------------------
     function chartCard(ch, i) {
-        const inp = 'w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400';
+        const inp = 'w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400';
         return `
-        <div class="bg-[#16070b] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="bg-[#161016] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
                 <div class="flex-1">
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Заголовок диаграммы</label>
@@ -655,7 +655,7 @@ export function initArtistAdmin(deps) {
         if (!el || !editing) return;
         el.innerHTML = editing.charts.length
             ? editing.charts.map(chartCard).join('')
-            : `<div class="text-[11px] text-slate-500 italic bg-[#16070b]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-6 text-center">Диаграмм пока нет. Нажмите «+ Диаграмма».</div>`;
+            : `<div class="text-[11px] text-slate-500 italic bg-[#161016]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-6 text-center">Диаграмм пока нет. Нажмите «+ Диаграмма».</div>`;
     }
     function refreshChartPreview(i) {
         const box = $('artist-chart-preview-' + i);
@@ -697,13 +697,13 @@ export function initArtistAdmin(deps) {
     // ТАБЛИЦЫ (ячейки заполняются по клику; поддерживается вставка из Excel)
     // ------------------------------------------------------------------
     function tableCard(t, i) {
-        const cell = 'w-full min-w-[7rem] bg-[#0a0305] border border-amber-500/15 hover:border-amber-500/40 focus:border-amber-400 px-2 py-1.5 text-xs text-white focus:outline-none transition';
+        const cell = 'w-full min-w-[7rem] bg-[#0b090d] border border-amber-500/15 hover:border-amber-500/40 focus:border-amber-400 px-2 py-1.5 text-xs text-white focus:outline-none transition';
         return `
-        <div class="bg-[#16070b] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="bg-[#161016] border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
                 <div class="flex-1">
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Заголовок таблицы</label>
-                    <input type="text" value="${esc(t.title || '')}" placeholder="Например: Сравнение сезонов" oninput="artistTableField(${i},'title',this.value)" class="w-full bg-[#0a0305] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400" />
+                    <input type="text" value="${esc(t.title || '')}" placeholder="Например: Сравнение сезонов" oninput="artistTableField(${i},'title',this.value)" class="w-full bg-[#0b090d] border border-amber-500/20 px-2.5 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400" />
                 </div>
                 <div class="flex gap-1.5 flex-wrap">
                     <button type="button" onclick="addArtistTableRow(${i})" class="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-[10px] uppercase rounded-lg transition">+ строка</button>
@@ -720,7 +720,7 @@ export function initArtistAdmin(deps) {
                                 <th class="p-0 align-top">
                                     <div class="flex items-stretch">
                                         <input type="text" value="${esc(c)}" placeholder="Заголовок" oninput="artistTableHeader(${i},${ci},this.value)" onpaste="artistTablePaste(event,${i},-1,${ci})" class="${cell} font-bold text-amber-300 bg-amber-500/10" />
-                                        ${t.columns.length > 1 ? `<button type="button" onclick="removeArtistTableCol(${i},${ci})" class="px-1.5 text-rose-400 hover:text-rose-300 text-[10px] bg-[#0a0305] border border-amber-500/15" title="Убрать столбец">✕</button>` : ''}
+                                        ${t.columns.length > 1 ? `<button type="button" onclick="removeArtistTableCol(${i},${ci})" class="px-1.5 text-rose-400 hover:text-rose-300 text-[10px] bg-[#0b090d] border border-amber-500/15" title="Убрать столбец">✕</button>` : ''}
                                     </div>
                                 </th>`).join('')}
                             <th class="w-8"></th>
@@ -748,7 +748,7 @@ export function initArtistAdmin(deps) {
         if (!el || !editing) return;
         el.innerHTML = editing.tables.length
             ? editing.tables.map(tableCard).join('')
-            : `<div class="text-[11px] text-slate-500 italic bg-[#16070b]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-6 text-center">Таблиц пока нет. Нажмите «+ Таблица».</div>`;
+            : `<div class="text-[11px] text-slate-500 italic bg-[#161016]/60 border border-dashed border-amber-500/15 rounded-xl px-3 py-6 text-center">Таблиц пока нет. Нажмите «+ Таблица».</div>`;
     }
     function refreshTablePreview(i) {
         const box = $('artist-table-preview-' + i);

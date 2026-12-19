@@ -18,10 +18,10 @@
 
     var HEART_SVG =
         '<svg class="hbu-ld-heart" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-        '<polygon points="12,6 7.5,3.5 3,7.5 12,12.5" fill="#f59e0b" opacity="0.9"/>' +
-        '<polygon points="12,6 12,12.5 21,7.5 16.5,3.5" fill="#fbbf24"/>' +
-        '<polygon points="3,7.5 12,21.5 12,12.5" fill="#d97706" opacity="0.75"/>' +
-        '<polygon points="21,7.5 12,12.5 12,21.5" fill="#f59e0b" opacity="0.85"/>' +
+        '<polygon points="12,6 7.5,3.5 3,7.5 12,12.5" fill="#d42657" opacity="0.95"/>' +
+        '<polygon points="12,6 12,12.5 21,7.5 16.5,3.5" fill="#f6d0a4"/>' +
+        '<polygon points="3,7.5 12,21.5 12,12.5" fill="#8f1035" opacity="0.9"/>' +
+        '<polygon points="21,7.5 12,12.5 12,21.5" fill="#1b7454" opacity="0.95"/>' +
         '</svg>';
 
     var EQ_HTML = '<div class="hbu-ld-eq" data-hbu-tap aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>';
@@ -86,7 +86,8 @@
             s.style.left = x + 'px';
             s.style.top = y + 'px';
             s.style.fontSize = (10 + Math.random() * 12) + 'px';
-            s.style.color = Math.random() > 0.5 ? '#fbbf24' : '#f59e0b';
+            var palette = ['#fce3c2', '#f5cb99', '#eb557d', '#34a37b'];
+            s.style.color = palette[Math.floor(Math.random() * palette.length)];
             s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
             s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
             s.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
@@ -151,8 +152,8 @@
                 '<div class="hbu-boot-ring"></div><div class="hbu-boot-ring r2"></div>' +
                 '<div class="hbu-boot-heart">' + HEART_SVG + '</div>' +
             '</div>' +
-            '<div class="hbu-boot-title">HARIVISION</div>' +
-            '<div class="hbu-boot-sub">Haribo Broadcasting Union</div>' +
+            '<div class="hbu-boot-title">HariVision</div>' +
+            '<div class="hbu-boot-sub">Performance Contest · Winter 2027</div>' +
             '<div class="hbu-ld-bar"></div>' +
             '<div class="hbu-ld-phrase" data-hbu-phrase>' + PHRASES[phraseIdx] + '</div>' +
             scoreHTML() +

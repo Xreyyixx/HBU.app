@@ -1,70 +1,95 @@
 /* =======================================================================
-   HariVision / HBU — общий слой дизайн-токенов поверх Tailwind CDN.
-   Палитра (тёмный винно-чёрный + янтарь/золото + акцент розово-бордовый)
-   не меняется — только углубляется. Подключается на index.html и admin.html.
+   HariVision / HBU — Winter 2027 Gala Visual System
+   Палитра референса: глубокий хвойно-бархатный обсидиан + рубиново-винный
+   шёлк + изумрудная хвоя + тёплое шампань-золото и звёздные блики.
+   Подключается на index.html, national.html и admin.html.
    ======================================================================= */
 
 :root {
-    --hbu-bg: #060204;
-    --hbu-panel: #0d0408;
-    --hbu-panel-alt: #16070b;
-    --hbu-amber-400: #fbbf24;
-    --hbu-amber-500: #f59e0b;
-    --hbu-amber-600: #d97706;
-    --hbu-rose-500: #f43f5e;
+    --hbu-bg: #07080a;
+    --hbu-bg-pine: #081511;
+    --hbu-bg-crimson: #1a060d;
+    --hbu-panel: #0e0b0f;
+    --hbu-panel-alt: #161116;
+    --hbu-champagne-100: #fff6e9;
+    --hbu-champagne-200: #fce3c2;
+    --hbu-champagne-300: #f5cb99;
+    --hbu-champagne-400: #e8b178;
+    --hbu-champagne-500: #d8965d;
+    --hbu-champagne-600: #b97442;
+    --hbu-crimson-400: #eb557d;
+    --hbu-crimson-500: #c81e4e;
+    --hbu-crimson-700: #7f0e2f;
+    --hbu-pine-400: #34a37b;
+    --hbu-pine-600: #155c43;
+    --hbu-pine-800: #0b2d21;
+    /* Совместимость со старыми токенами */
+    --hbu-amber-400: var(--hbu-champagne-400);
+    --hbu-amber-500: var(--hbu-champagne-500);
+    --hbu-amber-600: var(--hbu-champagne-600);
+    --hbu-rose-500: var(--hbu-crimson-500);
 }
 
-/* ---------- Витринный шрифт: элегантный serif ТОЛЬКО для крупных заголовков ----------
-   Применяем ко всем заголовкам сайта разом (h1–h3 + .hbu-display), чтобы
-   не оставалось "обычных" системных заголовков вперемешку со стильными.
-   ВАЖНО: шрифт обязан поддерживать кириллицу — большинство заголовков на
-   сайте русскоязычные (иначе браузер молча откатывается на Inter). */
+/* ---------- Витринная типографика Winter 2027 ---------- */
 h1, h2, h3,
 .hbu-display {
-    font-family: 'Playfair Display', 'Inter', serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-weight: 700;
     font-style: normal;
-    letter-spacing: -0.005em;
-}
-.hbu-display {
-    font-weight: 700;
-}
-.hbu-display-italic {
-    font-family: 'Playfair Display', 'Inter', serif;
-    font-weight: 600;
-    font-style: italic;
-}
-/* Мелкий "эйнбрау"-лейбл над заголовками: собранный, редкий трекинг */
-.hbu-eyebrow {
-    font-family: 'Inter', sans-serif;
-    letter-spacing: 0.28em;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
 }
 
-/* ---------- Глубина фона: работает там, где нет canvas-подложки (напр. admin.html) ---------- */
+.hbu-display-italic,
+.hbu-wordmark {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: -0.015em;
+}
+
+/* Тонкий разряженный подзаголовок как "P E R F O R M A N C E   C O N T E S T" */
+.hbu-eyebrow {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+}
+
+/* Табличные цифры для счётчиков, таймеров и рейтингов */
+.font-mono,
+.hbu-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Глубокий бархатный фон (рубиновый шёлк + хвойный изумруд + шампань) ---------- */
 body {
     position: relative;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     background:
-        radial-gradient(ellipse 900px 600px at 15% -10%, rgba(245, 158, 11, 0.10), transparent 60%),
-        radial-gradient(ellipse 900px 700px at 110% 10%, rgba(244, 63, 94, 0.08), transparent 55%),
-        radial-gradient(ellipse 1200px 900px at 50% 120%, rgba(245, 158, 11, 0.06), transparent 60%),
+        radial-gradient(ellipse 960px 620px at 8% -6%, rgba(196, 30, 78, 0.20), transparent 60%),
+        radial-gradient(ellipse 920px 680px at 94% 6%, rgba(21, 92, 67, 0.24), transparent 58%),
+        radial-gradient(ellipse 880px 580px at 88% 96%, rgba(168, 20, 62, 0.16), transparent 60%),
+        radial-gradient(ellipse 900px 620px at 14% 96%, rgba(15, 68, 49, 0.20), transparent 60%),
+        radial-gradient(ellipse 700px 420px at 50% 45%, rgba(232, 177, 120, 0.06), transparent 65%),
         var(--hbu-bg);
     background-attachment: fixed;
+    color: #f6f2ee;
 }
 
-/* ---------- Тонкая киношная зернистость поверх фона (выше canvas, ниже контента) ---------- */
+/* Деликатная плёночная зернистость поверх холста */
 body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.05;
+    opacity: 0.04;
     mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     background-size: 180px 180px;
 }
 
-/* ---------- Логотип-значок: мягкое пульсирующее свечение вокруг символа ---------- */
+/* ---------- Фирменная эмблема-кристалл ---------- */
 .logo-badge {
     position: relative;
     isolation: isolate;
@@ -75,20 +100,20 @@ body::before {
     inset: -6px;
     z-index: -1;
     border-radius: inherit;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.55), transparent 70%);
-    filter: blur(6px);
-    opacity: 0.55;
-    animation: hbu-pulse 3.2s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(235, 85, 125, 0.38) 0%, rgba(245, 203, 153, 0.25) 45%, transparent 72%);
+    filter: blur(7px);
+    opacity: 0.65;
+    animation: hbu-pulse 4s ease-in-out infinite;
 }
 @keyframes hbu-pulse {
-    0%, 100% { opacity: 0.35; transform: scale(0.92); }
-    50% { opacity: 0.7; transform: scale(1.08); }
+    0%, 100% { opacity: 0.42; transform: scale(0.94); }
+    50% { opacity: 0.78; transform: scale(1.06); }
 }
 .heart-poly {
-    filter: drop-shadow(0 2px 10px rgba(245, 158, 11, 0.55));
+    filter: drop-shadow(0 2px 10px rgba(232, 177, 120, 0.45));
 }
 
-/* ---------- Аврора-подложка + тонкий градиентный кант для акцентных панелей ---------- */
+/* ---------- Шёлковая аврора (рубин + хвойный изумруд + шампань-кант) ---------- */
 .hbu-aurora {
     position: relative;
     isolation: isolate;
@@ -100,8 +125,9 @@ body::before {
     z-index: -1;
     border-radius: inherit;
     background:
-        radial-gradient(560px 340px at 8% 0%, rgba(245, 158, 11, 0.24), transparent 65%),
-        radial-gradient(480px 360px at 100% 100%, rgba(244, 63, 94, 0.17), transparent 60%);
+        radial-gradient(620px 380px at 6% 4%, rgba(200, 30, 78, 0.24), transparent 64%),
+        radial-gradient(560px 380px at 96% 94%, rgba(21, 92, 67, 0.28), transparent 62%),
+        radial-gradient(420px 260px at 52% 0%, rgba(245, 203, 153, 0.14), transparent 65%);
     opacity: 0.95;
 }
 .hbu-aurora::after {
@@ -111,22 +137,162 @@ body::before {
     z-index: -1;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.6), rgba(217, 119, 6, 0.05) 35%, rgba(244, 63, 94, 0.2) 100%);
+    background: linear-gradient(135deg,
+        rgba(252, 227, 194, 0.55) 0%,
+        rgba(200, 30, 78, 0.28) 38%,
+        rgba(21, 92, 67, 0.34) 72%,
+        rgba(245, 203, 153, 0.48) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
 }
 
-/* ---------- Золотой градиентный текст для витринных заголовков ---------- */
+/* ---------- Главный баннер Winter 2027 с шёлковой арт-подложкой ---------- */
+.hbu-hero-stage {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(85% 95% at 12% 10%, rgba(168, 20, 62, 0.32), transparent 62%),
+        radial-gradient(75% 90% at 92% 85%, rgba(17, 82, 59, 0.38), transparent 62%),
+        radial-gradient(60% 70% at 62% 20%, rgba(232, 177, 120, 0.12), transparent 60%),
+        linear-gradient(135deg, #16070d 0%, #0b0b0e 48%, #071510 100%);
+    box-shadow:
+        0 28px 80px -24px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(245, 203, 153, 0.16);
+}
+
+.hbu-hero-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.hbu-hero-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.32;
+    filter: saturate(1.08) contrast(1.04);
+    transform: scale(1.03);
+}
+
+.hbu-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(100deg,
+            rgba(9, 6, 9, 0.92) 0%,
+            rgba(11, 7, 10, 0.78) 48%,
+            rgba(7, 15, 12, 0.72) 100%),
+        radial-gradient(circle at 82% 24%, rgba(245, 203, 153, 0.12), transparent 46%);
+}
+
+/* Тонкие фланговые линии как "─── Winter 2027 ───" */
+.hbu-season-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+.hbu-season-rule::before,
+.hbu-season-rule::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 203, 153, 0.7), transparent);
+}
+
+/* ---------- Светящийся текст «шампань-золото» ---------- */
 .hbu-gold-text {
-    background: linear-gradient(100deg, #fff7e0 0%, #fde68a 22%, #f59e0b 50%, #fbbf24 68%, #fff2cc 100%);
+    background: linear-gradient(102deg, #fff8ed 0%, #fce3c2 26%, #e8af78 52%, #f6cfa0 76%, #fff5e5 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 2px 30px rgba(245, 158, 11, 0.25);
+    filter: drop-shadow(0 2px 24px rgba(232, 177, 120, 0.24));
 }
 
-/* ---------- Кнопки со "световым бликом" на hover ---------- */
+/* Призматический акцент (рубин → шампань → хвоя) для фирменного знака V */
+.hbu-prism-v {
+    background: linear-gradient(128deg, #ff7096 0%, #cf2453 32%, #fce3c2 52%, #2f9670 76%, #13543d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- Чистая навигация в шапке (без капсул, с тонким подчёркиванием) ---------- */
+.hbu-nav-link {
+    position: relative;
+    padding: 0.45rem 0.25rem;
+    color: rgba(240, 232, 224, 0.78);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hbu-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #cf2453, #f5cb99, #257a5b);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hbu-nav-link:hover {
+    color: #fce3c2;
+}
+.hbu-nav-link:hover::after,
+.hbu-nav-link.is-active::after {
+    transform: scaleX(1);
+}
+.hbu-nav-link.is-active {
+    color: #fff6e9;
+    font-weight: 700;
+}
+
+/* Главная кнопка CTA в стиле Winter 2027 (рубиново-шампань / светящееся золото) */
+.hbu-cta-primary {
+    background: linear-gradient(110deg, #f8d7ad 0%, #e5aa72 52%, #f4c694 100%);
+    color: #16070c;
+    border: 1px solid rgba(255, 244, 226, 0.45);
+    box-shadow: 0 8px 26px -8px rgba(232, 177, 120, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, box-shadow 0.18s ease;
+}
+.hbu-cta-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px -8px rgba(232, 177, 120, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.hbu-cta-primary:active {
+    transform: translateY(0) scale(0.985);
+}
+
+/* Вторичная бархатная кнопка */
+.hbu-cta-velvet {
+    background: rgba(18, 13, 18, 0.78);
+    color: #fce3c2;
+    border: 1px solid rgba(245, 203, 153, 0.24);
+    backdrop-filter: blur(10px);
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.hbu-cta-velvet:hover {
+    background: rgba(168, 20, 62, 0.22);
+    border-color: rgba(245, 203, 153, 0.48);
+    color: #fff6e9;
+}
+
+/* ---------- Кнопки со световым бликом на hover ---------- */
 .hbu-shine {
     position: relative;
     overflow: hidden;
@@ -138,31 +304,49 @@ body::before {
     left: -60%;
     width: 40%;
     height: 100%;
-    background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    background: linear-gradient(115deg, transparent, rgba(255, 248, 236, 0.55), transparent);
     transform: skewX(-18deg);
-    transition: left 0.65s ease;
+    transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
 .hbu-shine:hover::after {
     left: 130%;
 }
 
-/* ---------- Декоративные "искры-уголки" для премиальных карточек ---------- */
+/* ---------- Звёздные искры-уголки (4-лучевые звёзды из референса) ---------- */
 .hbu-corner {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     pointer-events: none;
-    opacity: 0.6;
+    opacity: 0.72;
+    filter: drop-shadow(0 0 8px rgba(252, 227, 194, 0.65));
 }
 .hbu-corner svg { width: 100%; height: 100%; }
 
-/* ---------- Мелкие системные штрихи ---------- */
+/* ---------- Тонкий шёлковый разделитель (рубин → шампань → хвоя) ---------- */
+.hbu-silk-divider {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(200, 30, 78, 0.35) 22%,
+        rgba(245, 203, 153, 0.42) 50%,
+        rgba(27, 114, 83, 0.38) 78%,
+        transparent 100%);
+}
+
+/* ---------- Системные штрихи ---------- */
 ::selection {
-    background: rgba(245, 158, 11, 0.35);
-    color: #fff;
+    background: rgba(200, 30, 78, 0.42);
+    color: #fff8ed;
 }
 :focus-visible {
-    outline: 2px solid rgba(245, 158, 11, 0.65);
+    outline: 2px solid rgba(245, 203, 153, 0.8);
     outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-badge::before { animation: none; }
+    .hbu-shine::after { transition: none; }
 }

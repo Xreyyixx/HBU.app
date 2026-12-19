@@ -8,8 +8,8 @@
   "gcm_sender_id": "420998212853",
 
   "display": "standalone",
-  "background_color": "#060204",
-  "theme_color": "#060204",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
   "orientation": "portrait",
 
   "icons": [
