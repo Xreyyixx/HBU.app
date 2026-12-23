@@ -1,4 +1,4 @@
-const CACHE_NAME = 'harivision-v3';
+const CACHE_NAME = 'harivision-v6';
 
 // При установке немедленно активируем новый Service Worker
 self.addEventListener('install', (event) => {

@@ -14,7 +14,7 @@
 //      сезоны, которых нет в базе конкурсов, ссылки на плееры).
 // =====================================================================
 
-// Категорийная палитра для колец: порядок подобран для тёмной бархатной поверхности (#0e0b0f)
+// Категорийная палитра для колец: порядок подобран для тёмной бархатной поверхности (#3b0e17)
 export const CHART_PALETTE = ['#e8b178', '#cf2453', '#1f7a5a', '#b689f2', '#52a3e8', '#e57b65', '#42b895', '#d97a4a'];
 
 const RU_MONTHS = { 'янв': 0, 'фев': 1, 'мар': 2, 'апр': 3, 'мая': 4, 'май': 4, 'июн': 5, 'июл': 6, 'авг': 7, 'сен': 8, 'окт': 9, 'ноя': 10, 'дек': 11 };
@@ -174,7 +174,7 @@ function renderBarsChart(items) {
                         <span class="text-slate-200 font-medium truncate">${esc(it.label || '—')}</span>
                         <span class="text-amber-300 font-mono font-bold whitespace-nowrap">${fmtNumber(it.value)}</span>
                     </div>
-                    <div class="h-2.5 rounded-full bg-[#161016] border border-amber-500/15 overflow-hidden">
+                    <div class="h-2.5 rounded-full bg-[#143627] border border-amber-500/15 overflow-hidden">
                         <div class="h-full rounded-full bg-gradient-to-r from-[#cf2453] via-[#e8b178] to-[#fce3c2]" style="width:${pct}%"></div>
                     </div>
                 </div>`;
@@ -218,7 +218,7 @@ function renderDonutChart(items, title) {
 export function renderCustomChartCard(chart) {
     const items = cleanChartItems(chart);
     return `
-        <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col gap-4">
+        <div class="bg-[#3b0e17]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col gap-4">
             <h3 class="hbu-display-italic text-lg text-[#fff6e9]">${esc(chart.title || 'Диаграмма')}</h3>
             ${items.length === 0
                 ? `<div class="text-[11px] text-slate-500 italic">Нет данных для построения.</div>`
@@ -233,7 +233,7 @@ export function renderCustomTableCard(table) {
     const columns = Array.isArray(table.columns) ? table.columns : [];
     const rows = (Array.isArray(table.rows) ? table.rows : []).map(r => (r && Array.isArray(r.cells)) ? r.cells : []);
     return `
-        <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col gap-4">
+        <div class="bg-[#3b0e17]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col gap-4">
             <h3 class="hbu-display-italic text-lg text-[#fff6e9]">${esc(table.title || 'Таблица')}</h3>
             <div class="overflow-x-auto rounded-2xl border border-amber-500/15">
                 <table class="w-full text-left text-xs border-collapse">
@@ -244,7 +244,7 @@ export function renderCustomTableCard(table) {
                     </thead>
                     <tbody>
                         ${rows.map((cells, ri) => `
-                            <tr class="${ri % 2 ? 'bg-[#161016]/60' : 'bg-transparent'} border-t border-amber-500/10">
+                            <tr class="${ri % 2 ? 'bg-[#143627]/60' : 'bg-transparent'} border-t border-amber-500/10">
                                 ${columns.map((_, ci) => `<td class="px-4 py-2.5 ${ci === 0 ? 'text-white font-semibold' : 'text-slate-300'}">${esc(cells[ci] || '')}</td>`).join('')}
                             </tr>`).join('')}
                     </tbody>
@@ -317,16 +317,16 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
         const title = p.contestTitle || '';
         if (perf && post) {
             return `
-                <div class="flex items-center gap-1.5 p-1 bg-[#0b090d] border border-amber-500/20 rounded-xl">
+                <div class="flex items-center gap-1.5 p-1 bg-[#102c1f] border border-amber-500/20 rounded-xl">
                     <button type="button" id="ap-tab-perf-${p.key}" onclick="switchArtistPerfMedia('${p.key}','perf')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-300 text-[#12090d] shadow-md transition">🎤 Выступление</button>
-                    <button type="button" id="ap-tab-post-${p.key}" onclick="switchArtistPerfMedia('${p.key}','post')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#161016] text-slate-300 border border-amber-500/20 transition">🎬 Открытка</button>
+                    <button type="button" id="ap-tab-post-${p.key}" onclick="switchArtistPerfMedia('${p.key}','post')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#143627] text-slate-300 border border-amber-500/20 transition">🎬 Открытка</button>
                 </div>
                 <div id="ap-perf-${p.key}">${renderVideo(perf, 'Выступление: ' + title, PLAYER_CLASS)}</div>
                 <div id="ap-post-${p.key}" class="hidden">${renderVideo(post, 'Видео-открытка: ' + title, PLAYER_CLASS)}</div>`;
         }
         if (perf) return `<div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">🎤 Полное выступление</div>${renderVideo(perf, 'Выступление: ' + title, PLAYER_CLASS)}`;
         if (post) return `<div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">🎬 Видео-открытка</div>${renderVideo(post, 'Видео-открытка: ' + title, PLAYER_CLASS)}`;
-        return `<div class="py-5 px-4 rounded-2xl bg-[#0b090d]/70 border border-dashed border-amber-500/20 text-center"><span class="text-[11px] text-slate-500 font-medium">Видео пока не добавлено</span></div>`;
+        return `<div class="py-5 px-4 rounded-2xl bg-[#102c1f]/70 border border-dashed border-amber-500/20 text-center"><span class="text-[11px] text-slate-500 font-medium">Видео пока не добавлено</span></div>`;
     }
 
     function photosBlock(p) {
@@ -346,12 +346,12 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
             ? `<div onclick="navigateToView('contest-detail','${safeId(p.contestId)}')" class="cursor-pointer hover:text-amber-300 transition" title="Открыть страницу сезона">${titleInner}</div>`
             : `<div>${titleInner}</div>`;
         return `
-            <div class="bg-[#161016]/95 border border-amber-500/20 hover:border-amber-500/40 p-5 rounded-3xl flex flex-col gap-3 transition shadow-xl">
+            <div class="bg-[#143627]/95 border border-amber-500/20 hover:border-amber-500/40 p-5 rounded-3xl flex flex-col gap-3 transition shadow-xl">
                 <div class="flex items-start justify-between gap-2 border-b border-amber-500/10 pb-3">
                     ${titleHtml}
                     ${statusBadge(p)}
                 </div>
-                ${p.song ? `<div class="text-xs text-slate-300 italic flex items-center gap-1.5 bg-[#0b090d]/70 px-3 py-1.5 rounded-xl border border-amber-500/10"><span class="text-amber-300">🎵</span><span class="font-medium text-white">«${esc(p.song)}»</span>${toNum(p.points) !== null ? `<span class="ml-auto text-[10px] font-mono tabular-nums text-slate-400 not-italic">${fmtNumber(toNum(p.points))} pts</span>` : ''}</div>` : ''}
+                ${p.song ? `<div class="text-xs text-slate-300 italic flex items-center gap-1.5 bg-[#102c1f]/70 px-3 py-1.5 rounded-xl border border-amber-500/10"><span class="text-amber-300">🎵</span><span class="font-medium text-white">«${esc(p.song)}»</span>${toNum(p.points) !== null ? `<span class="ml-auto text-[10px] font-mono tabular-nums text-slate-400 not-italic">${fmtNumber(toNum(p.points))} pts</span>` : ''}</div>` : ''}
                 ${(p.country || p.flag) ? `<div class="text-[11px] text-amber-300/85 font-bold uppercase tracking-wider">${esc(p.flag || '')} ${esc(p.country || '')}</div>` : ''}
                 ${mediaBlock(p)}
                 ${p.postcard ? `<div class="text-[11px] text-slate-400 italic">${esc(p.postcard)}</div>` : ''}
@@ -364,9 +364,9 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
         const list = Array.isArray(artists) ? artists : [];
         return `
         <div class="flex flex-col gap-8 page-fade">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#0e0b0f]/90 border border-amber-500/20 p-6 md:p-8 rounded-3xl backdrop-blur-xl">
+            <div data-snow-banner="artists" class="hbu-aurora relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#3b0e17]/90 border border-amber-500/20 p-6 pt-8 md:p-8 md:pt-10 rounded-3xl backdrop-blur-xl">
                 <div>
-                    <div class="hbu-eyebrow text-[10px] font-bold text-amber-300/80 uppercase">Архив карьеры</div>
+                    <div class="hbu-eyebrow text-[10px] font-bold text-amber-300/80 uppercase">❄ Архив карьеры</div>
                     <h1 class="hbu-display-italic text-2xl md:text-3xl text-[#fff6e9]">Артисты HariVision</h1>
                 </div>
                 <div class="text-xs text-slate-300 font-medium">Всего профилей: <strong class="text-amber-300 font-mono tabular-nums">${list.length}</strong></div>
@@ -375,7 +375,7 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 ${list.length === 0 ? `
-                    <div class="col-span-full text-center py-16 bg-[#0e0b0f]/75 border border-amber-500/15 rounded-3xl p-8">
+                    <div class="col-span-full text-center py-16 bg-[#3b0e17]/75 border border-amber-500/15 rounded-3xl p-8">
                         <span class="text-4xl block mb-3">🎤</span>
                         <div class="text-base font-bold text-white uppercase tracking-wider">Профили артистов ещё не добавлены</div>
                         <p class="text-xs text-slate-400 mt-2 max-w-md mx-auto">Администратор может создать профили через панель управления.</p>
@@ -383,10 +383,10 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
                 ` : list.map(a => {
                     const s = computeArtistStats(a, contests);
                     return `
-                    <div onclick="navigateToView('artist-detail','${safeId(a.id)}')" class="hbu-aurora relative bg-[#0e0b0f]/90 hover:bg-[#161016] border border-amber-500/20 hover:border-amber-500/40 rounded-3xl backdrop-blur-xl transition shadow-xl cursor-pointer overflow-hidden group flex flex-col">
-                        <div class="w-full h-48 overflow-hidden bg-[#161016] relative">
+                    <div onclick="navigateToView('artist-detail','${safeId(a.id)}')" class="hbu-aurora relative bg-[#3b0e17]/90 hover:bg-[#143627] border border-amber-500/20 hover:border-amber-500/40 rounded-3xl backdrop-blur-xl transition shadow-xl cursor-pointer overflow-hidden group flex flex-col">
+                        <div class="w-full h-48 overflow-hidden bg-[#143627] relative">
                             ${a.photo ? `<img src="${esc(a.photo)}" alt="${esc(a.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />` : `<div class="w-full h-full flex items-center justify-center">${heartSVG('w-14 h-14 opacity-40')}</div>`}
-                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0e0b0f] to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#3b0e17] to-transparent"></div>
                         </div>
                         <div class="p-5 flex flex-col gap-3 flex-grow">
                             <div>
@@ -409,14 +409,14 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
     function statTile(value, label, accent) {
         return accent
             ? `<div class="text-center px-5 py-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl"><div class="hbu-display hbu-gold-text text-2xl leading-none tabular-nums">${value}</div><div class="text-[9px] text-amber-300/85 uppercase tracking-widest mt-1">${label}</div></div>`
-            : `<div class="text-center px-5 py-3 bg-[#0b090d]/85 border border-amber-500/20 rounded-2xl"><div class="hbu-display text-2xl text-white leading-none tabular-nums">${value}</div><div class="text-[9px] text-slate-400 uppercase tracking-widest mt-1">${label}</div></div>`;
+            : `<div class="text-center px-5 py-3 bg-[#102c1f]/85 border border-amber-500/20 rounded-2xl"><div class="hbu-display text-2xl text-white leading-none tabular-nums">${value}</div><div class="text-[9px] text-slate-400 uppercase tracking-widest mt-1">${label}</div></div>`;
     }
 
     function getArtistDetailHTML(artistId, artists, contests, opts = {}) {
         const artist = (Array.isArray(artists) ? artists : []).find(a => a.id === artistId);
         if (!artist) {
             return `
-            <div class="text-center py-20 bg-[#0e0b0f]/75 border border-amber-500/15 rounded-3xl">
+            <div class="text-center py-20 bg-[#3b0e17]/75 border border-amber-500/15 rounded-3xl">
                 <span class="text-4xl block mb-3">🎤</span>
                 <div class="text-base font-bold text-white uppercase tracking-wider">Профиль не найден</div>
                 <button onclick="navigateToView('artists')" class="mt-4 text-xs font-bold text-amber-300 hover:text-white uppercase tracking-wider">&larr; Вернуться к списку артистов</button>
@@ -434,9 +434,9 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
         <div class="flex flex-col gap-10 page-fade">
             <button onclick="navigateToView('artists')" class="self-start text-xs font-bold text-amber-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition"><span>&larr;</span><span>Все артисты</span></button>
 
-            <div class="hbu-aurora hbu-hero-stage relative rounded-3xl overflow-hidden border border-amber-500/30 p-8 md:p-12 shadow-[0_14px_48px_rgba(207,36,83,0.16)] flex flex-col md:flex-row items-center gap-8">
+            <div data-snow-banner="artist" class="hbu-aurora hbu-hero-stage relative rounded-3xl overflow-hidden border border-amber-500/30 p-8 pt-10 md:p-12 md:pt-14 shadow-[0_14px_48px_rgba(207,36,83,0.16)] flex flex-col md:flex-row items-center gap-8">
                 <div class="hbu-corner top-4 left-4 text-amber-300">${sparkleSVG()}</div>
-                <div class="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-2 border-amber-400/45 bg-[#161016] flex-shrink-0 shadow-2xl">
+                <div class="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden bg-[#143627] flex-shrink-0 shadow-2xl">
                     ${artist.photo ? `<img src="${esc(artist.photo)}" alt="${esc(artist.name)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center">${heartSVG('w-16 h-16 opacity-40')}</div>`}
                 </div>
                 <div class="flex-1 flex flex-col items-center md:items-start gap-3 text-center md:text-left min-w-0">
@@ -469,7 +469,7 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
             </div>` : ''}
 
             ${chronoForChart.some(p => rankOf(p)) ? `
-            <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-6 md:p-8 rounded-3xl backdrop-blur-xl">
+            <div class="bg-[#3b0e17]/90 border border-amber-500/20 p-6 md:p-8 rounded-3xl backdrop-blur-xl">
                 <h2 class="hbu-display-italic text-xl text-[#fff6e9] mb-1">История мест</h2>
                 <p class="text-[11px] text-slate-400 mb-4">Результаты по порядку — от первых выступлений к последним. Наведите на бар для подробностей.</p>
                 <div class="overflow-x-auto">${getArtistRankChartSVG(chronoForChart)}</div>
@@ -484,7 +484,7 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
                     ${history.length > 1 ? `<button type="button" onclick="toggleArtistHistoryOrder()" class="text-[10px] font-bold text-amber-300 hover:text-white uppercase tracking-wider border border-amber-500/30 rounded-full px-3 py-1.5 transition">⇅ ${order === 'asc' ? 'Порядок: старые → новые' : 'Порядок: новые → старые'}</button>` : ''}
                 </div>
                 ${history.length === 0 ? `
-                    <div class="text-center py-12 bg-[#0e0b0f]/75 border border-amber-500/15 rounded-3xl">
+                    <div class="text-center py-12 bg-[#3b0e17]/75 border border-amber-500/15 rounded-3xl">
                         <span class="text-3xl block mb-2">🎤</span>
                         <div class="text-sm font-bold text-slate-300 uppercase tracking-wider">Выступления пока не добавлены</div>
                         <div class="text-xs text-slate-500 mt-1">Администратор может привязать записи из сезонов или добавить выступления вручную.</div>
@@ -506,7 +506,7 @@ export function createArtistViews({ renderVideoPlayerHTML }) {
             perf.classList.toggle('hidden', !showPerf);
             post.classList.toggle('hidden', showPerf);
             const on = ['bg-amber-300', 'text-[#12090d]', 'shadow-md'];
-            const off = ['bg-[#161016]', 'text-slate-300', 'border', 'border-amber-500/20'];
+            const off = ['bg-[#143627]', 'text-slate-300', 'border', 'border-amber-500/20'];
             [[bPerf, showPerf], [bPost, !showPerf]].forEach(([btn, active]) => {
                 if (!btn) return;
                 on.forEach(c => btn.classList.toggle(c, active));

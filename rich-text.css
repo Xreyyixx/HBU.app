@@ -19,16 +19,16 @@ ol.hbu-rt-list li::marker { color: #e8b178; font-weight: 800; }
     padding: .85em 1.1em;
     border-top: 1px solid rgba(245, 203, 153, .28);
     border-bottom: 1px solid rgba(245, 203, 153, .28);
-    background: linear-gradient(90deg, rgba(200, 30, 78, .08), rgba(21, 92, 67, .08));
+    background: linear-gradient(90deg, rgba(186, 20, 44, .16), rgba(16, 108, 60, .18));
     color: #fce3c2;
     font-family: 'Playfair Display', Georgia, serif;
     font-style: italic;
 }
-.hbu-rt-mark { background: rgba(200, 30, 78, .32); color: #fff6e9; padding: 0 .25em; border-radius: 4px; }
+.hbu-rt-mark { background: rgba(186, 20, 44, .42); color: #fff6e9; padding: 0 .25em; border-radius: 4px; }
 .hbu-rt-link { color: #f5cb99; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
 .hbu-rt-link:hover { color: #fff6e9; }
 .hbu-rt-spoiler {
-    background: #23141a;
+    background: #123123;
     color: transparent;
     border-radius: 4px;
     padding: 0 .25em;
@@ -45,36 +45,36 @@ ol.hbu-rt-list li::marker { color: #e8b178; font-weight: 800; }
     margin-bottom: 6px;
     padding: 5px;
     border-radius: 12px;
-    border: 1px solid rgba(245, 203, 153, .2);
-    background: #0b090d;
+    border: 0;
+    background: rgba(18, 49, 35, 0.88);
 }
 .hbu-rt-btn {
     min-width: 30px;
     height: 28px;
     padding: 0 8px;
     border-radius: 8px;
-    border: 1px solid transparent;
+    border: 0;
     background: transparent;
-    color: #e8e2dc;
+    color: #fff2e6;
     font-size: 12px;
     line-height: 1;
     cursor: pointer;
-    transition: background .15s ease, border-color .15s ease;
+    transition: background .15s ease;
 }
-.hbu-rt-btn:hover { background: rgba(245, 203, 153, .14); border-color: rgba(245, 203, 153, .3); }
-.hbu-rt-btn.is-on { background: rgba(200, 30, 78, .24); border-color: rgba(245, 203, 153, .6); color: #fce3c2; }
+.hbu-rt-btn:hover { background: rgba(255, 211, 158, .18); }
+.hbu-rt-btn.is-on { background: rgba(196, 22, 48, .46); color: #ffe7c7; }
 .hbu-rt-preview-btn { margin-left: auto; font-size: 11px; font-weight: 700; }
-.hbu-rt-sep { width: 1px; height: 18px; margin: 0 3px; background: rgba(245, 203, 153, .2); }
-.hbu-rt-hint { margin-top: 4px; font-size: 10px; color: #8c837d; }
+.hbu-rt-sep { width: 1px; height: 18px; margin: 0 3px; background: rgba(255, 211, 158, .18); }
+.hbu-rt-hint { margin-top: 4px; font-size: 10px; color: #cbbcb2; }
 .hbu-rt-preview {
     margin-top: 8px;
     padding: 14px 16px;
     border-radius: 14px;
-    border: 1px dashed rgba(245, 203, 153, .35);
-    background: rgba(14, 11, 15, .86);
-    color: #d5cdc6;
+    border: 0;
+    background: rgba(59, 14, 23, .88);
+    color: #efe3db;
     font-size: 13px;
     line-height: 1.6;
 }
 .hbu-rt-preview.hidden { display: none; }
-.hbu-rt-empty { color: #8c837d; font-style: italic; }
+.hbu-rt-empty { color: #cbbcb2; font-style: italic; }

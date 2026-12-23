@@ -35,6 +35,7 @@ import {
 import { createArtistViews, parseRuDate, computeArtistStats, esc } from './artist-views.js';
 import { createHomeSearch } from './home-search.js';
 import { renderRichText, renderRichInline } from './rich-text.js';
+import { initBannerSnowEngine, renderHollyCornerSVG, renderHangingBaublesHTML } from './snow-banners.js';
 
 // Состояние редактирования официальных событий админа
 let calendarAdminEditingDate = null;
@@ -181,7 +182,7 @@ function renderNewsCardReactionsHTML(article) {
                     <button type="button" onclick="toggleNewsReactionUser('${article.id}', '${em}', event)" title="${active ? 'Снять реакцию' : 'Поставить ' + em}" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full border transition active:scale-95 cursor-pointer select-none ${
                         active 
                             ? 'bg-amber-300/20 border-amber-300/60 text-amber-200 font-semibold shadow-sm' 
-                            : 'bg-[#161016] border-amber-300/15 text-slate-300 hover:border-amber-300/40 hover:text-amber-50'
+                            : 'bg-[#143627] border-amber-300/15 text-slate-300 hover:border-amber-300/40 hover:text-amber-50'
                     }">
                         <span>${em}</span>
                         <span class="font-mono text-[10px] ${count > 0 ? (active ? 'text-amber-200 font-bold' : 'text-slate-200') : 'text-slate-500'}">${count}</span>
@@ -212,8 +213,8 @@ function renderModalReactions(newsId) {
                     return `
                         <button type="button" onclick="toggleNewsReactionUser('${article.id}', '${em}', event)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border transition active:scale-95 text-xs font-semibold cursor-pointer select-none ${
                             active 
-                                ? 'bg-amber-300/20 border-amber-300/60 text-amber-100 shadow-md ring-1 ring-amber-300/40' 
-                                : 'bg-[#161016] border-amber-300/20 text-slate-200 hover:border-amber-300/45 hover:bg-amber-300/10'
+                                ? 'bg-amber-300/25 text-amber-100 shadow-md' 
+                                : 'bg-[#143627] border-amber-300/20 text-slate-200 hover:border-amber-300/45 hover:bg-amber-300/10'
                         }">
                             <span class="text-base leading-none">${em}</span>
                             <span class="font-mono text-xs ${count > 0 ? (active ? 'text-amber-200 font-bold' : 'text-slate-200') : 'text-slate-500'}">${count}</span>
@@ -233,24 +234,28 @@ function resetAllocations() {
 }
 resetAllocations();
 
-// Фоновая сцена Winter 2027 (шёлковые ленты рубин/хвоя/шампань + 4-лучевые звёзды + бархатное боке)
+// Фоновая сцена Winter 2027 (яркий гала-свет: лучи прожекторов + шёлковые ленты + 4-лучевые звёзды + боке + падающие блики)
 const canvas = document.getElementById('bg-canvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 let starMotes = [];
 let glowOrbs = [];
 let twinkles = [];
 let silkRibbons = [];
+let lightBeams = [];
+let shimmerStreaks = [];
+let ambientSnow = [];
 let bgBaseGradient = null;
 let bgTime = 0;
+let pointerGlow = { x: -999, y: -999, tx: -999, ty: -999, active: false };
 
 function buildBaseGradient() {
     if (!ctx || !canvas) return;
     const w = canvas.width, h = canvas.height;
-    bgBaseGradient = ctx.createRadialGradient(w * 0.52, h * 0.36, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.88);
-    bgBaseGradient.addColorStop(0, '#130b10');
-    bgBaseGradient.addColorStop(0.42, '#090e0c');
-    bgBaseGradient.addColorStop(0.78, '#060709');
-    bgBaseGradient.addColorStop(1, '#030405');
+    bgBaseGradient = ctx.createRadialGradient(w * 0.28, h * 0.24, 40, w * 0.56, h * 0.54, Math.max(w, h) * 0.96);
+    bgBaseGradient.addColorStop(0, '#5a0e1d');
+    bgBaseGradient.addColorStop(0.38, '#2b0f14');
+    bgBaseGradient.addColorStop(0.72, '#0d3623');
+    bgBaseGradient.addColorStop(1, '#1b080d');
 }
 
 function resizeCanvas() {
@@ -262,33 +267,75 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-// Крупные бархатные прожекторы (рубиново-винный, хвойный изумруд и тёплое шампань-свечение)
+// Объёмные скользящие лучи гала-прожекторов (рубин / изумруд / золото шампань)
+class StageBeam {
+    constructor(colorRGB, anchorXFrac, baseAngle, swing, width, alpha) {
+        this.color = colorRGB;
+        this.anchorXFrac = anchorXFrac;
+        this.baseAngle = baseAngle;
+        this.swing = swing;
+        this.width = width;
+        this.alpha = alpha;
+        this.phase = Math.random() * Math.PI * 2;
+        this.speed = 0.00028 + Math.random() * 0.0002;
+    }
+    draw(time, w, h) {
+        if (!ctx) return;
+        const ax = w * this.anchorXFrac;
+        const ay = -h * 0.12;
+        const angle = this.baseAngle + Math.sin(time * this.speed + this.phase) * this.swing;
+        const len = Math.max(w, h) * 1.35;
+        const dx = Math.sin(angle) * len;
+        const dy = Math.cos(angle) * len;
+        const spread = this.width;
+        const nx = Math.cos(angle) * spread;
+        const ny = -Math.sin(angle) * spread;
+
+        const g = ctx.createLinearGradient(ax, ay, ax + dx, ay + dy);
+        g.addColorStop(0, `rgba(${this.color}, ${this.alpha})`);
+        g.addColorStop(0.45, `rgba(${this.color}, ${this.alpha * 0.42})`);
+        g.addColorStop(1, `rgba(${this.color}, 0)`);
+
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(ax - nx * 0.16, ay - ny * 0.16);
+        ctx.lineTo(ax + nx * 0.16, ay + ny * 0.16);
+        ctx.lineTo(ax + dx + nx, ay + dy + ny);
+        ctx.lineTo(ax + dx - nx, ay + dy - ny);
+        ctx.closePath();
+        ctx.fill();
+    }
+}
+
+// Крупные сияющие сферы боке (рубиново-розовые, изумрудные и тёплое шампань-золото)
 class GlowOrb {
     constructor() { this.reset(true); }
     reset(initial) {
         if (!canvas) return;
         this.x = Math.random() * canvas.width;
         this.y = Math.random() * canvas.height;
-        this.baseR = Math.random() * 210 + 160;
-        this.speedX = (Math.random() - 0.5) * 0.08;
-        this.speedY = (Math.random() - 0.5) * 0.07;
-        this.alpha = Math.random() * 0.055 + 0.03;
+        this.baseR = Math.random() * 230 + 160;
+        this.speedX = (Math.random() - 0.5) * 0.16;
+        this.speedY = -(Math.random() * 0.14 + 0.04);
+        this.alpha = Math.random() * 0.11 + 0.065;
         this.phase = Math.random() * Math.PI * 2;
         const roll = Math.random();
-        this.color = roll > 0.62 ? '196, 28, 76' : (roll > 0.25 ? '20, 102, 74' : '242, 194, 142');
+        this.color = roll > 0.55 ? '208, 22, 48' : (roll > 0.14 ? '18, 122, 68' : '255, 204, 142');
         if (!initial) { this.x = Math.random() * canvas.width; this.y = canvas.height + this.baseR; }
     }
     update() {
-        this.phase += 0.0035;
+        this.phase += 0.006;
         this.x += this.speedX;
         this.y += this.speedY;
-        if (this.x < -this.baseR || this.x > canvas.width + this.baseR || this.y < -this.baseR || this.y > canvas.height + this.baseR) this.reset(true);
+        if (this.x < -this.baseR || this.x > canvas.width + this.baseR || this.y < -this.baseR || this.y > canvas.height + this.baseR * 1.4) this.reset(false);
     }
     draw() {
         if (!ctx) return;
-        const r = this.baseR * (1 + Math.sin(this.phase) * 0.06);
+        const r = this.baseR * (1 + Math.sin(this.phase) * 0.09);
+        const a = this.alpha * (0.88 + Math.sin(this.phase * 1.3) * 0.16);
         const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r);
-        g.addColorStop(0, `rgba(${this.color}, ${this.alpha})`);
+        g.addColorStop(0, `rgba(${this.color}, ${a})`);
+        g.addColorStop(0.55, `rgba(${this.color}, ${a * 0.35})`);
         g.addColorStop(1, `rgba(${this.color}, 0)`);
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -297,7 +344,7 @@ class GlowOrb {
     }
 }
 
-// Зимняя звёздная пыль (мягкие искры шампань-света)
+// Зимняя золотая пыль и искры шампань-света (мягко поднимаются вверх)
 class StarMote {
     constructor() {
         this.reset();
@@ -306,26 +353,29 @@ class StarMote {
     reset() {
         if (!canvas) return;
         this.x = Math.random() * canvas.width;
-        this.y = canvas.height + 20;
-        this.size = Math.random() * 1.8 + 0.6;
-        this.speedY = Math.random() * 0.35 + 0.12;
-        this.speedX = (Math.random() - 0.5) * 0.28;
-        this.alpha = Math.random() * 0.42 + 0.14;
-        const palette = ['#fff6e8', '#fce3c2', '#f5cb99', '#f28ca8', '#8adbc0'];
+        this.y = canvas.height + 24;
+        this.size = Math.random() * 2.4 + 0.8;
+        this.speedY = Math.random() * 0.52 + 0.18;
+        this.speedX = (Math.random() - 0.5) * 0.35;
+        this.maxAlpha = Math.random() * 0.62 + 0.25;
+        this.phase = Math.random() * Math.PI * 2;
+        const palette = ['#fffaf0', '#ffe4be', '#ff6e7f', '#3fb578', '#d92b48'];
         this.color = palette[Math.floor(Math.random() * palette.length)];
     }
     update() {
+        this.phase += 0.04;
         this.y -= this.speedY;
-        this.x += Math.sin(this.y * 0.008) * 0.22 + this.speedX;
-        this.alpha -= 0.0011;
-        if (this.y < -10 || this.alpha <= 0) this.reset();
+        this.x += Math.sin(this.y * 0.01 + this.phase * 0.3) * 0.32 + this.speedX;
+        if (this.y < -14) this.reset();
     }
     draw() {
         if (!ctx) return;
+        const fadeEdge = Math.min(1, this.y / 140, (canvas.height - this.y + 40) / 140);
+        const shimmer = 0.65 + Math.sin(this.phase) * 0.35;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.globalAlpha = Math.max(0, this.maxAlpha * fadeEdge * shimmer);
         ctx.fillStyle = this.color;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 10;
         ctx.shadowColor = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
@@ -340,10 +390,11 @@ class Starburst {
     reset() {
         if (!canvas) return;
         this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height * 0.92;
-        this.size = Math.random() * 6 + 4.5;
-        this.speed = Math.random() * 0.008 + 0.004;
+        this.y = Math.random() * canvas.height * 0.94;
+        this.size = Math.random() * 8.5 + 5.5;
+        this.speed = Math.random() * 0.009 + 0.0045;
         this.life = 0;
+        this.tint = Math.random() > 0.22 ? '#fff8eb' : '#ffd8a8';
     }
     update() {
         this.life += this.speed;
@@ -353,15 +404,24 @@ class Starburst {
         if (!ctx) return;
         const a = Math.sin(this.life * Math.PI);
         if (a <= 0.02) return;
-        const s = this.size * (0.75 + a * 0.45);
-        const vLen = s * 2.1;
-        const hLen = s * 1.45;
-        const wCore = Math.max(1.1, s * 0.16);
+        const s = this.size * (0.7 + a * 0.5);
+        const vLen = s * 2.3;
+        const hLen = s * 1.65;
+        const wCore = Math.max(1.2, s * 0.16);
         ctx.save();
-        ctx.globalAlpha = a * 0.72;
-        ctx.fillStyle = '#fff6e8';
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#f5cb99';
+        // Мягкий световой ореол вокруг звезды
+        const halo = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, s * 2.1);
+        halo.addColorStop(0, `rgba(255, 224, 178, ${a * 0.42})`);
+        halo.addColorStop(1, 'rgba(255, 224, 178, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, s * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = a * 0.9;
+        ctx.fillStyle = this.tint;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#ffd39e';
         ctx.beginPath();
         ctx.moveTo(this.x, this.y - vLen);
         ctx.quadraticCurveTo(this.x + wCore, this.y - wCore, this.x + hLen, this.y);
@@ -374,23 +434,68 @@ class Starburst {
     }
 }
 
-// Летящие шёлковые ленты (рубин / хвойный изумруд / шампань) с золотистой кромкой блика
+// Изящные летящие шлейфы света (падающие звёздные дуги в верхней части сцены)
+class ShimmerStreak {
+    constructor() { this.reset(true); }
+    reset(initial) {
+        if (!canvas) return;
+        this.delay = initial ? Math.random() * 240 : (140 + Math.random() * 260);
+        this.x = Math.random() * canvas.width * 0.85;
+        this.y = Math.random() * canvas.height * 0.45;
+        this.vx = (Math.random() * 3.2 + 2.4) * (Math.random() > 0.35 ? 1 : -1);
+        this.vy = Math.random() * 1.1 + 0.45;
+        this.len = Math.random() * 90 + 65;
+        this.life = 0;
+        this.maxLife = 45 + Math.random() * 30;
+    }
+    update() {
+        if (this.delay > 0) { this.delay--; return; }
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life++;
+        if (this.life >= this.maxLife) this.reset(false);
+    }
+    draw() {
+        if (!ctx || this.delay > 0) return;
+        const p = this.life / this.maxLife;
+        const a = Math.sin(p * Math.PI) * 0.65;
+        if (a <= 0.01) return;
+        const speed = Math.hypot(this.vx, this.vy) || 1;
+        const tx = this.x - (this.vx / speed) * this.len;
+        const ty = this.y - (this.vy / speed) * this.len;
+        const g = ctx.createLinearGradient(this.x, this.y, tx, ty);
+        g.addColorStop(0, `rgba(255, 246, 230, ${a})`);
+        g.addColorStop(0.35, `rgba(255, 206, 148, ${a * 0.55})`);
+        g.addColorStop(1, 'rgba(255, 206, 148, 0)');
+        ctx.save();
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+// Летящие яркие шёлковые ленты (рубин / хвойный изумруд / шампань) с мягким сатиновым сиянием
 class SilkRibbon {
-    constructor(colorRGB, edgeRGB, laneFrac, widthPeak, alpha) {
+    constructor(colorRGB, sheenRGB, laneFrac, widthPeak, alpha) {
         this.color = colorRGB;
-        this.edge = edgeRGB;
+        this.sheen = sheenRGB;
         this.seed = Math.random() * 1000;
         this.laneFrac = laneFrac;
-        this.speed = 0.0001 + Math.random() * 0.00005;
-        this.ampFrac = 0.11 + Math.random() * 0.06;
+        this.speed = 0.00012 + Math.random() * 0.00006;
+        this.ampFrac = 0.12 + Math.random() * 0.06;
         this.vRangeFrac = 0.28 + Math.random() * 0.1;
-        this.vSpeed = 0.000028 + Math.random() * 0.000018;
-        this.widthPeak = widthPeak || (175 + Math.random() * 85);
-        this.alpha = alpha || (0.24 + Math.random() * 0.06);
+        this.vSpeed = 0.000032 + Math.random() * 0.00002;
+        this.widthPeak = widthPeak || (190 + Math.random() * 90);
+        this.alpha = alpha || (0.34 + Math.random() * 0.08);
         this.dir = Math.random() > 0.5 ? 1 : -1;
-        this.segments = 26;
+        this.segments = 28;
     }
-    buildAndFill(pts, widthMul, alpha, withRim) {
+    buildAndFill(pts, widthMul, colorRGB, alpha) {
         const n = pts.length;
         const upper = new Array(n), lower = new Array(n);
         for (let i = 0; i < n; i++) {
@@ -409,24 +514,15 @@ class SilkRibbon {
         for (let i = 1; i < n; i++) ctx.lineTo(upper[i].x, upper[i].y);
         for (let i = n - 1; i >= 0; i--) ctx.lineTo(lower[i].x, lower[i].y);
         ctx.closePath();
-        ctx.fillStyle = `rgba(${this.color}, ${alpha})`;
+        ctx.fillStyle = `rgba(${colorRGB}, ${alpha})`;
         ctx.fill();
-
-        if (withRim && this.edge) {
-            ctx.beginPath();
-            ctx.moveTo(upper[0].x, upper[0].y);
-            for (let i = 1; i < n; i++) ctx.lineTo(upper[i].x, upper[i].y);
-            ctx.strokeStyle = `rgba(${this.edge}, ${Math.min(0.45, alpha * 1.45)})`;
-            ctx.lineWidth = 1.25;
-            ctx.stroke();
-        }
     }
     draw(time, w, h) {
         if (!ctx) return;
-        const spanX = w * 1.55;
+        const spanX = w * 1.62;
         const cycle = spanX + w;
         const raw = (time * this.speed * this.dir * spanX) % cycle;
-        const startX = ((raw + cycle) % cycle) - spanX * 0.52 - w * 0.24;
+        const startX = ((raw + cycle) % cycle) - spanX * 0.54 - w * 0.24;
         const baseY = h * (this.laneFrac + Math.sin(time * this.vSpeed + this.seed) * this.vRangeFrac);
         const ampY = h * this.ampFrac;
         const pts = [];
@@ -434,13 +530,79 @@ class SilkRibbon {
             const t = i / this.segments;
             const x = startX + t * spanX;
             const y = baseY
-                + Math.sin(t * Math.PI * 2.2 + this.seed + time * 0.00022) * ampY
-                + Math.sin(t * Math.PI * 0.85 + time * 0.00011 + this.seed) * ampY * 0.45;
-            const widthT = this.widthPeak * Math.pow(Math.sin(Math.PI * t), 1.35);
+                + Math.sin(t * Math.PI * 2.15 + this.seed + time * 0.00025) * ampY
+                + Math.sin(t * Math.PI * 0.9 + time * 0.00013 + this.seed) * ampY * 0.45;
+            const widthT = this.widthPeak * Math.pow(Math.sin(Math.PI * t), 1.3);
             pts.push({ x, y, width: Math.max(0, widthT) });
         }
-        this.buildAndFill(pts, 2.15, this.alpha * 0.34, false);
-        this.buildAndFill(pts, 1, this.alpha, true);
+        // Мягкий широкий шлейф + насыщенный центр + шёлковый золотистый блик без резкой белой обводки
+        this.buildAndFill(pts, 2.35, this.color, this.alpha * 0.28);
+        this.buildAndFill(pts, 1.0, this.color, this.alpha);
+        if (this.sheen) {
+            this.buildAndFill(pts, 0.28, this.sheen, this.alpha * 0.42);
+        }
+    }
+}
+
+// Атмосферный зимний снегопад (мягкие кружащиеся снежинки на бордово-хвойном фоне)
+class AmbientSnowflake {
+    constructor() {
+        this.reset(true);
+    }
+    reset(initial) {
+        if (!canvas) return;
+        this.x = Math.random() * canvas.width;
+        this.y = initial ? Math.random() * canvas.height : (-10 - Math.random() * 40);
+        this.r = Math.random() * 2.5 + 0.9;
+        this.vy = Math.random() * 0.58 + 0.22;
+        this.vx = (Math.random() - 0.5) * 0.25;
+        this.swayAmp = Math.random() * 0.55 + 0.18;
+        this.swayFreq = Math.random() * 0.018 + 0.008;
+        this.phase = Math.random() * Math.PI * 2;
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.018;
+        this.isCrystal = this.r > 2.25 && Math.random() > 0.45;
+        this.alpha = Math.random() * 0.46 + 0.22;
+    }
+    update() {
+        this.phase += this.swayFreq;
+        this.y += this.vy;
+        this.x += this.vx + Math.sin(this.phase) * this.swayAmp;
+        this.rot += this.rotSpeed;
+        if (this.y > canvas.height + 16) this.reset(false);
+        if (this.x < -16) this.x = canvas.width + 12;
+        if (this.x > canvas.width + 16) this.x = -12;
+    }
+    draw() {
+        if (!ctx) return;
+        ctx.save();
+        if (this.isCrystal) {
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rot);
+            ctx.strokeStyle = `rgba(242, 248, 255, ${this.alpha})`;
+            ctx.lineWidth = 0.85;
+            ctx.lineCap = 'round';
+            const arm = this.r * 1.45;
+            ctx.beginPath();
+            for (let a = 0; a < 3; a++) {
+                const ang = (a * Math.PI) / 3;
+                const cx = Math.cos(ang) * arm;
+                const cy = Math.sin(ang) * arm;
+                ctx.moveTo(-cx, -cy);
+                ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+        } else {
+            const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r * 1.6);
+            g.addColorStop(0, `rgba(255, 255, 255, ${this.alpha})`);
+            g.addColorStop(0.6, `rgba(232, 243, 255, ${this.alpha * 0.45})`);
+            g.addColorStop(1, 'rgba(232, 243, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.r * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
     }
 }
 
@@ -448,14 +610,42 @@ if (canvas && ctx) {
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const mobilePointer = matchMedia('(pointer: coarse)');
     let lastBgFrame = 0;
-    for (let i = 0; i < 34; i++) starMotes.push(new StarMote());
-    for (let i = 0; i < 7; i++) glowOrbs.push(new GlowOrb());
-    for (let i = 0; i < 12; i++) twinkles.push(new Starburst());
-    // Четыре ленты Winter 2027: рубиново-винная, хвойно-изумрудная, глубокая бордовая и золотая шампань
-    silkRibbons.push(new SilkRibbon('176, 18, 62', '252, 210, 178', 0.24, 210, 0.27));
-    silkRibbons.push(new SilkRibbon('17, 86, 61', '240, 212, 168', 0.48, 225, 0.29));
-    silkRibbons.push(new SilkRibbon('128, 12, 46', '246, 198, 152', 0.72, 185, 0.24));
-    silkRibbons.push(new SilkRibbon('216, 150, 93', '255, 244, 224', 0.36, 95, 0.16));
+
+    if (!mobilePointer.matches) {
+        window.addEventListener('pointermove', (e) => {
+            pointerGlow.tx = e.clientX;
+            pointerGlow.ty = e.clientY;
+            if (!pointerGlow.active) {
+                pointerGlow.x = e.clientX;
+                pointerGlow.y = e.clientY;
+                pointerGlow.active = true;
+            }
+        }, { passive: true });
+    }
+
+    const moteCount = mobilePointer.matches ? 28 : 48;
+    const orbCount = mobilePointer.matches ? 7 : 11;
+    const starCount = mobilePointer.matches ? 12 : 18;
+    const snowCount = mobilePointer.matches ? 34 : 64;
+    for (let i = 0; i < moteCount; i++) starMotes.push(new StarMote());
+    for (let i = 0; i < orbCount; i++) glowOrbs.push(new GlowOrb());
+    for (let i = 0; i < starCount; i++) twinkles.push(new Starburst());
+    for (let i = 0; i < 3; i++) shimmerStreaks.push(new ShimmerStreak());
+    for (let i = 0; i < snowCount; i++) ambientSnow.push(new AmbientSnowflake());
+
+    // Прожекторы сцены (насыщенный бордово-красный + глубокий тёмно-зелёный + мягкое золото)
+    lightBeams.push(new StageBeam('212, 22, 48', 0.14, 0.36, 0.16, 280, 0.24));
+    lightBeams.push(new StageBeam('18, 126, 70', 0.86, -0.34, 0.16, 300, 0.24));
+    lightBeams.push(new StageBeam('168, 16, 38', 0.42, 0.12, 0.18, 240, 0.16));
+    lightBeams.push(new StageBeam('16, 104, 58', 0.62, -0.10, 0.18, 240, 0.16));
+
+    // Шесть выразительных шёлковых лент (бордовый, алый рубин, тёмно-зелёная хвоя и изумруд)
+    silkRibbons.push(new SilkRibbon('198, 20, 46', '255, 198, 152', 0.16, 235, 0.38));
+    silkRibbons.push(new SilkRibbon('18, 114, 66', '172, 232, 194', 0.42, 250, 0.40));
+    silkRibbons.push(new SilkRibbon('146, 12, 34', '246, 166, 138', 0.68, 225, 0.36));
+    silkRibbons.push(new SilkRibbon('12, 88, 50', '130, 214, 168', 0.84, 200, 0.34));
+    silkRibbons.push(new SilkRibbon('216, 32, 54', '255, 226, 186', 0.30, 125, 0.28));
+    silkRibbons.push(new SilkRibbon('24, 132, 76', '255, 236, 196', 0.56, 125, 0.28));
 
     function animateBg(now) {
         if (!reduceMotion.matches) requestAnimationFrame(animateBg);
@@ -466,21 +656,37 @@ if (canvas && ctx) {
         ctx.fillStyle = bgBaseGradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        // 1. Скользящие лучи прожекторов
+        ctx.globalCompositeOperation = 'screen';
+        lightBeams.forEach(b => b.draw(bgTime, canvas.width, canvas.height));
+
+        // 2. Шёлковые переливающиеся ленты
+        ctx.globalCompositeOperation = 'source-over';
         silkRibbons.forEach(r => r.draw(bgTime, canvas.width, canvas.height));
 
+        // 3. Светящееся боке и мягкий тёплый отклик курсора
         ctx.globalCompositeOperation = 'lighter';
         glowOrbs.forEach(o => { o.update(); o.draw(); });
+
+        if (pointerGlow.active && !mobilePointer.matches) {
+            pointerGlow.x += (pointerGlow.tx - pointerGlow.x) * 0.08;
+            pointerGlow.y += (pointerGlow.ty - pointerGlow.y) * 0.08;
+            const pg = ctx.createRadialGradient(pointerGlow.x, pointerGlow.y, 0, pointerGlow.x, pointerGlow.y, 240);
+            pg.addColorStop(0, 'rgba(255, 212, 158, 0.13)');
+            pg.addColorStop(0.45, 'rgba(204, 22, 48, 0.09)');
+            pg.addColorStop(1, 'rgba(18, 118, 68, 0)');
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.arc(pointerGlow.x, pointerGlow.y, 240, 0, Math.PI * 2);
+            ctx.fill();
+        }
         ctx.globalCompositeOperation = 'source-over';
 
+        // 4. Падающие световые шлейфы, 4-лучевые звёзды, золотые искры и мягкий зимний снег
+        shimmerStreaks.forEach(s => { s.update(); s.draw(); });
         twinkles.forEach(t => { t.update(); t.draw(); });
         starMotes.forEach(m => { m.update(); m.draw(); });
-
-        // Мягкий виньетаж по краям для глубины сцены
-        const vg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.height * 0.28, canvas.width / 2, canvas.height / 2, canvas.height * 0.92);
-        vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, 'rgba(0,0,0,0.68)');
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ambientSnow.forEach(f => { f.update(); f.draw(); });
     }
     requestAnimationFrame(animateBg);
 }
@@ -496,14 +702,14 @@ function renderAuthHeaderAndDrawer() {
     if (headerContainer) {
         if (!currentAuthUser) {
             headerContainer.innerHTML = `
-                <button onclick="openAuthModal()" class="flex items-center gap-1.5 px-3.5 h-10 rounded-xl bg-[#140e13]/90 hover:bg-crimson-900/50 text-amber-200 border border-amber-300/25 hover:border-amber-200/50 text-xs font-semibold transition cursor-pointer select-none whitespace-nowrap">
+                <button onclick="openAuthModal()" class="flex items-center gap-1.5 px-3.5 h-10 rounded-xl bg-[#143627]/90 hover:bg-crimson-900/50 text-amber-200 border border-amber-300/25 hover:border-amber-200/50 text-xs font-semibold transition cursor-pointer select-none whitespace-nowrap">
                     <span class="hidden sm:inline">Войти</span>
                     <span class="sm:hidden">👤</span>
                 </button>
             `;
         } else if (currentAuthUser.role === 'artist') {
             headerContainer.innerHTML = `
-                <div class="flex items-center gap-2 bg-[#140e13]/90 border border-amber-300/35 px-3 h-10 rounded-xl">
+                <div class="flex items-center gap-2 bg-[#143627]/90 border border-amber-300/35 px-3 h-10 rounded-xl">
                     <div class="flex flex-col text-left">
                         <span class="text-[11px] sm:text-xs font-bold text-amber-200 max-w-[90px] sm:max-w-[120px] truncate leading-tight">${currentAuthUser.displayName}</span>
                         <span class="text-[8px] text-amber-300/80 font-semibold uppercase tracking-wider leading-tight">Артист</span>
@@ -513,7 +719,7 @@ function renderAuthHeaderAndDrawer() {
             `;
         } else {
             headerContainer.innerHTML = `
-                <div class="flex items-center gap-2 bg-[#140e13]/90 border border-amber-300/20 px-3 h-10 rounded-xl">
+                <div class="flex items-center gap-2 bg-[#143627]/90 border border-amber-300/20 px-3 h-10 rounded-xl">
                     <div class="flex flex-col text-left">
                         <span class="text-[11px] sm:text-xs font-bold text-amber-100 max-w-[90px] sm:max-w-[120px] truncate leading-tight">${currentAuthUser.displayName}</span>
                         <span class="text-[8px] text-slate-400 font-semibold uppercase tracking-wider leading-tight">Зритель</span>
@@ -528,7 +734,7 @@ function renderAuthHeaderAndDrawer() {
     if (drawerContainer) {
         if (!currentAuthUser) {
             drawerContainer.innerHTML = `
-                <div class="bg-[#150f15] border border-amber-300/20 p-4 rounded-2xl flex flex-col gap-3">
+                <div class="bg-[#143627] border border-amber-300/20 p-4 rounded-2xl flex flex-col gap-3">
                     <div>
                         <div class="text-xs font-bold text-amber-50 tracking-wide">Личный кабинет</div>
                         <div class="text-[11px] text-amber-200/70 mt-0.5">Для зрителей и артистов</div>
@@ -540,7 +746,7 @@ function renderAuthHeaderAndDrawer() {
             `;
         } else if (currentAuthUser.role === 'artist') {
             drawerContainer.innerHTML = `
-                <div class="bg-[#150f15] border border-amber-300/30 p-4 rounded-2xl flex flex-col gap-2.5">
+                <div class="bg-[#143627] border border-amber-300/30 p-4 rounded-2xl flex flex-col gap-2.5">
                     <div class="flex items-center justify-between">
                         <div>
                             <div class="text-xs font-bold text-amber-50">${currentAuthUser.displayName}</div>
@@ -558,7 +764,7 @@ function renderAuthHeaderAndDrawer() {
             `;
         } else {
             drawerContainer.innerHTML = `
-                <div class="bg-[#150f15] border border-amber-300/20 p-4 rounded-2xl flex flex-col gap-2.5">
+                <div class="bg-[#143627] border border-amber-300/20 p-4 rounded-2xl flex flex-col gap-2.5">
                     <div>
                         <div class="text-xs font-bold text-amber-50">${currentAuthUser.displayName}</div>
                         <div class="text-[10px] text-slate-400 truncate max-w-[180px] mt-0.5">${currentAuthUser.email || 'Зритель HBU'}</div>
@@ -773,8 +979,8 @@ window.navigateToView = function(viewName, param, skipHashUpdate = false) {
     const votingBtn = document.getElementById('nav-btn-voting');
     if (votingBtn) {
         votingBtn.className = viewName === 'voting'
-            ? 'hidden md:inline-flex items-center px-4 py-2 rounded-xl hbu-cta-primary hbu-shine text-xs font-extrabold tracking-wider whitespace-nowrap shrink-0 ring-2 ring-amber-200/60'
-            : 'hidden md:inline-flex items-center px-4 py-2 rounded-xl hbu-cta-primary hbu-shine text-xs font-extrabold tracking-wider whitespace-nowrap shrink-0';
+            ? 'px-3.5 py-1.5 rounded-xl hbu-cta-primary hbu-shine text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap shrink-0 shadow-[0_0_24px_rgba(255,214,162,0.58)]'
+            : 'px-3.5 py-1.5 rounded-xl hbu-cta-primary hbu-shine text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap shrink-0';
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -981,9 +1187,9 @@ function updateVoteUIOnly(targetParticipantId) {
         const rowEl = document.getElementById(`vote-row-${p.id}`);
         if (rowEl) {
             if (count > 0) {
-                rowEl.className = 'flex items-center justify-between bg-[#1c131c] border border-amber-300/40 p-3 rounded-xl transition';
+                rowEl.className = 'flex items-center justify-between bg-[#631724] border border-amber-300/40 p-3 rounded-xl transition';
             } else {
-                rowEl.className = 'flex items-center justify-between bg-[#161016] border border-amber-300/15 p-3 rounded-xl transition';
+                rowEl.className = 'flex items-center justify-between bg-[#143627] border border-amber-300/15 p-3 rounded-xl transition';
             }
         }
         const plusBtn = document.getElementById(`vote-plus-${p.id}`);
@@ -991,10 +1197,10 @@ function updateVoteUIOnly(targetParticipantId) {
         const canAdd = remainingVotes > 0 && count < MAX_VOTES_PER_PARTICIPANT;
         const canSub = count > 0;
         if (plusBtn) {
-            plusBtn.className = `w-8 h-8 flex items-center justify-center bg-[#0b090d] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canAdd ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition`;
+            plusBtn.className = `w-8 h-8 flex items-center justify-center bg-[#102c1f] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canAdd ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition`;
         }
         if (minusBtn) {
-            minusBtn.className = `w-8 h-8 flex items-center justify-center bg-[#0b090d] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canSub ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition`;
+            minusBtn.className = `w-8 h-8 flex items-center justify-center bg-[#102c1f] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canSub ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition`;
         }
     });
 }
@@ -1267,42 +1473,46 @@ function getHomeHTML() {
         <div class="flex flex-col gap-12 page-fade">
             ${homeSearch.html()}
 
-            <!-- Главный интерактивный баннер Winter 2027 -->
-            <section class="hbu-hero-stage hbu-aurora relative rounded-3xl overflow-hidden p-7 sm:p-10 md:p-12">
-                <div class="hbu-hero-art" aria-hidden="true">
-                    <img src="/assets/aistudio/photo_2026-12-19_21-03-54_9fd2554a.jpg" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./public/assets/aistudio/photo_2026-12-19_21-03-54_9fd2554a.jpg';this.onerror=function(){this.style.display='none';}" />
-                </div>
-                <div class="hbu-hero-scrim" aria-hidden="true"></div>
-                <div class="hbu-corner top-4 left-4 text-amber-200 z-10">${getSparkleSVG()}</div>
-                <div class="hbu-corner bottom-4 right-4 text-amber-200 z-10">${getSparkleSVG()}</div>
+            <!-- Главный баннер в оригинальной композиции HariVision + бордово-хвойная палитра, снег и рождественские детали -->
+            <section data-snow-banner="hero" class="hbu-hero-stage hbu-aurora relative rounded-3xl overflow-hidden p-7 pt-10 sm:p-10 sm:pt-12 md:p-12 md:pt-14">
+                ${renderHollyCornerSVG('top-left')}
+                ${renderHangingBaublesHTML()}
+                <div class="hbu-corner bottom-4 right-4 text-amber-200/80 z-10">${getSparkleSVG()}</div>
 
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                    <div class="lg:col-span-7 flex flex-col items-start gap-4">
-                        <!-- Чистая типографская строка статуса без капсул -->
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-amber-200/85">
+                <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 lg:gap-10">
+                    <!-- Основная часть баннера (оригинальная структура HariVision) -->
+                    <div class="flex-1 flex flex-col items-start gap-4 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-amber-200/90">
+                            <span class="text-amber-200" aria-hidden="true">❄</span>
                             <span class="hbu-eyebrow text-[10px] uppercase text-amber-300">${statusLabel}</span>
-                            ${hasContest && featuredContest.date ? `<span aria-hidden="true" class="text-amber-300/40">·</span><span class="font-mono text-amber-100/80">${featuredContest.date}</span>` : `<span aria-hidden="true" class="text-amber-300/40">·</span><span class="font-serif italic text-amber-200">Winter 2027</span>`}
+                            ${hasContest && featuredContest.date ? `<span aria-hidden="true" class="text-amber-300/45">·</span><span class="font-mono text-amber-100/85">${featuredContest.date}</span>` : `<span aria-hidden="true" class="text-amber-300/45">·</span><span class="font-serif italic text-amber-200">Winter Season</span>`}
                         </div>
 
                         <h1 class="hbu-display-italic hbu-gold-text text-4xl sm:text-5xl md:text-6xl leading-[1.06]">
                             ${hasContest ? (featuredContest.title || 'HariVision Contest') : 'HariVision'}
                         </h1>
 
-                        <div class="hbu-season-rule text-sm sm:text-base font-serif italic text-amber-200/95">
-                            <span>${hasContest && featuredContest.slogan ? `«${featuredContest.slogan}»` : 'Winter 2027 · Performance Contest'}</span>
-                        </div>
+                        ${hasContest && featuredContest.slogan ? `
+                            <div class="hbu-season-rule text-sm sm:text-base font-serif italic text-amber-200/95">
+                                <span>«${featuredContest.slogan}»</span>
+                            </div>
+                        ` : `
+                            <div class="hbu-season-rule text-sm sm:text-base font-serif italic text-amber-200/95">
+                                <span>Performance Contest · Festive Edition</span>
+                            </div>
+                        `}
 
-                        <p class="text-amber-50/80 text-sm sm:text-[15px] max-w-xl leading-relaxed">
+                        <p class="text-amber-50/85 text-sm sm:text-[15px] max-w-2xl leading-relaxed">
                             ${hasContest ? (featuredContest.description ? renderRichInline(featuredContest.description) : 'Официальный музыкальный смотр Haribo Broadcasting Union: живые выступления, летопись сезонов и интерактивное голосование зрителей.') : 'Официальная платформа интерактивного зрительского голосования, архива сезонов и прямых трансляций Haribo Broadcasting Union.'}
                         </p>
 
                         ${hasContest && featuredContest.winner ? `
-                            <div class="flex items-center gap-3 bg-[#140d13]/80 border border-amber-300/25 px-4 py-3 rounded-2xl backdrop-blur-md">
+                            <div class="flex items-center gap-3 bg-[#143627]/90 px-4 py-3 rounded-2xl backdrop-blur-md shadow-lg">
                                 <span class="text-lg" aria-hidden="true">🏆</span>
                                 <div class="text-xs leading-relaxed">
                                     <span class="text-amber-300 font-semibold">Победитель сезона:</span>
                                     <span class="text-amber-50 font-bold ml-1">${featuredContest.winner.artist}</span>
-                                    <span class="text-slate-300">(${featuredContest.winner.country} — «${featuredContest.winner.song}», <span class="font-mono text-amber-200">${featuredContest.winner.points}</span> pts)</span>
+                                    <span class="text-slate-200">(${featuredContest.winner.country} — «${featuredContest.winner.song}», <span class="font-mono text-amber-200">${featuredContest.winner.points}</span> pts)</span>
                                 </div>
                             </div>
                         ` : ''}
@@ -1319,32 +1529,27 @@ function getHomeHTML() {
                             <button onclick="navigateToView('calendar')" class="hbu-cta-velvet px-5 py-3.5 rounded-xl font-semibold text-xs tracking-wider whitespace-nowrap">
                                 Календарь
                             </button>
-                            <button onclick="navigateToView('contests')" class="px-3 py-3 text-xs font-semibold text-amber-200/85 hover:text-amber-100 transition whitespace-nowrap">
+                            <button onclick="navigateToView('contests')" class="px-3 py-3 text-xs font-semibold text-amber-200/90 hover:text-amber-100 transition whitespace-nowrap">
                                 Все сезоны &rarr;
                             </button>
                         </div>
                     </div>
 
-                    <!-- Правая карточка с фирменным кей-артом Winter 2027 и деталями арены -->
-                    <div class="lg:col-span-5 flex flex-col bg-[#0c090e]/82 border border-amber-300/22 rounded-2xl overflow-hidden backdrop-blur-xl shadow-2xl">
-                        <div class="relative w-full aspect-video overflow-hidden bg-gradient-to-br from-[#2b0816] via-[#0d0d10] to-[#0a261c] border-b border-amber-300/15">
-                            <img src="/assets/aistudio/photo_2026-12-19_21-03-54_9fd2554a.jpg" alt="HariVision Performance Contest Winter 2027" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='./public/assets/aistudio/photo_2026-12-19_21-03-54_9fd2554a.jpg';this.onerror=function(){this.style.display='none';}" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#0c090e]/85 via-transparent to-transparent pointer-events-none"></div>
+                    <!-- Правая компактная витрина площадки (оригинальная композиция в тёмно-зелёном хвойном бархате) -->
+                    <div class="w-full lg:w-72 shrink-0 flex flex-col items-center text-center bg-[#143627]/85 rounded-2xl p-6 backdrop-blur-xl shadow-2xl gap-3.5 mt-2 lg:mt-6">
+                        <div class="logo-badge w-16 h-16 rounded-2xl bg-[#3b0e17]/90 flex items-center justify-center">
+                            ${getHeartSVG("w-9 h-9")}
                         </div>
-                        <div class="p-5 flex items-center justify-between gap-4">
-                            <div class="min-w-0">
-                                <div class="hbu-eyebrow text-[9px] uppercase text-amber-300/80">${hasContest ? 'Площадка сезона' : 'Статус платформы'}</div>
-                                <div class="hbu-display text-lg text-amber-50 truncate mt-0.5">${hasContest ? (featuredContest.hostCity || 'TBD') : 'HBU Live Hub'}</div>
-                                <div class="text-xs text-slate-300 truncate mt-0.5">${hasContest ? ('Арена: ' + (featuredContest.venue || 'TBD')) : 'Платформа готова к приёму голосов'}</div>
-                            </div>
-                            <div class="shrink-0 text-right">
-                                <div class="logo-badge rounded-xl inline-flex items-center justify-center p-2 bg-[#161016] border border-amber-300/25 mb-1.5">
-                                    ${getHeartSVG("w-7 h-7")}
-                                </div>
-                                <div class="text-[11px] font-semibold ${hasContest && isLive ? 'text-pine-300' : 'text-amber-200/85'}">
-                                    ${hasContest ? (isLive ? 'В эфире' : (isCompleted ? 'Завершён' : 'Скоро')) : 'Онлайн'}
-                                </div>
-                            </div>
+                        <div class="w-full min-w-0">
+                            <div class="hbu-eyebrow text-[9px] uppercase text-amber-300/85">${hasContest ? 'Площадка сезона' : 'Статус платформы'}</div>
+                            <div class="hbu-display text-xl text-amber-50 truncate mt-1">${hasContest ? (featuredContest.hostCity || 'TBD') : 'HBU Live Hub'}</div>
+                            <div class="text-xs text-amber-100/75 truncate mt-0.5">${hasContest ? ('Арена: ' + (featuredContest.venue || 'TBD')) : 'Платформа готова к приёму голосов'}</div>
+                        </div>
+                        <div class="w-full pt-3 border-t border-amber-300/15 flex items-center justify-between text-[11px]">
+                            <span class="text-amber-200/70 font-medium">Статус</span>
+                            <span class="font-bold uppercase tracking-wider ${hasContest && isLive ? 'text-pine-300' : 'text-amber-200'}">
+                                ${hasContest ? (isLive ? 'В эфире' : (isCompleted ? 'Завершён' : 'Скоро')) : 'Онлайн'}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -1364,18 +1569,18 @@ function getHomeHTML() {
                 </div>
 
                 ${latestNews.length === 0 ? `
-                    <div class="text-center py-12 bg-[#0e0b0f]/80 border border-amber-300/15 rounded-3xl p-6">
+                    <div class="text-center py-12 bg-[#3b0e17]/80 border border-amber-300/15 rounded-3xl p-6">
                         <div class="hbu-display text-lg text-amber-100">Новости пока не опубликованы</div>
                         <div class="text-xs text-slate-400 mt-1.5">Официальные статьи и пресс-релизы появятся здесь после публикации администратором.</div>
                     </div>
                 ` : `
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         ${latestNews.map(n => `
-                            <article onclick="openNewsModal('${n.id}')" class="bg-[#0e0b0f]/88 hover:bg-[#161016] border border-amber-300/18 hover:border-amber-300/40 rounded-2xl overflow-hidden backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
+                            <article onclick="openNewsModal('${n.id}')" class="bg-[#3b0e17]/88 hover:bg-[#143627] border border-amber-300/18 hover:border-amber-300/40 rounded-2xl overflow-hidden backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
                                 ${n.coverImage ? `
-                                    <div class="w-full h-44 overflow-hidden relative bg-[#140d13]">
+                                    <div class="w-full h-44 overflow-hidden relative bg-[#143627]">
                                         <img src="${n.coverImage}" alt="${esc(n.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                                        <div class="absolute inset-0 bg-gradient-to-t from-[#0e0b0f]/75 via-transparent to-transparent"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#3b0e17]/75 via-transparent to-transparent"></div>
                                         ${n.videoUrl ? `
                                             <div class="absolute bottom-3 right-3 bg-crimson-600/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/25 text-[10px] font-bold text-white uppercase tracking-wider">
                                                 ▶ Видео
@@ -1426,7 +1631,7 @@ function getHomeHTML() {
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         ${completedContests.map(c => `
-                            <article onclick="navigateToView('contest-detail', '${c.id}')" class="hbu-aurora relative bg-[#0e0b0f]/90 hover:bg-[#161016] border border-amber-300/18 hover:border-amber-300/40 p-6 md:p-7 rounded-2xl backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between">
+                            <article onclick="navigateToView('contest-detail', '${c.id}')" class="hbu-aurora relative bg-[#3b0e17]/90 hover:bg-[#143627] border border-amber-300/18 hover:border-amber-300/40 p-6 md:p-7 rounded-2xl backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center gap-2 text-xs text-amber-300/85 mb-2.5">
                                         <span class="font-mono">${esc(c.date || '')}</span>
@@ -1438,7 +1643,7 @@ function getHomeHTML() {
                                 </div>
 
                                 ${c.winner ? `
-                                    <div class="bg-[#161016]/90 border border-amber-300/18 p-4 rounded-xl flex items-center justify-between gap-4">
+                                    <div class="bg-[#143627]/90 border border-amber-300/18 p-4 rounded-xl flex items-center justify-between gap-4">
                                         <div class="min-w-0">
                                             <div class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">Победитель</div>
                                             <div class="text-sm font-bold text-amber-50 truncate mt-0.5">${esc(c.winner.country)}: ${esc(c.winner.artist)}</div>
@@ -1509,7 +1714,7 @@ function renderSortBar(section) {
                 <button type="button" onclick="setListSort('${section}', '${o.key}')" aria-pressed="${listSort[section] === o.key}" class="text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-xl transition ${
                     listSort[section] === o.key
                         ? 'bg-amber-300/15 text-amber-100 border border-amber-300/55'
-                        : 'bg-[#161016] text-slate-300 hover:text-amber-50 border border-amber-300/15'
+                        : 'bg-[#143627] text-slate-300 hover:text-amber-50 border border-amber-300/15'
                 }">${o.label}</button>
             `).join('')}
         </div>
@@ -1579,12 +1784,12 @@ function getContestsListHTML() {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 ${contestsData.length === 0 ? `
-                    <div class="col-span-1 md:col-span-2 text-center py-16 bg-[#0e0b0f]/80 border border-amber-300/15 rounded-2xl p-8">
+                    <div class="col-span-1 md:col-span-2 text-center py-16 bg-[#3b0e17]/80 border border-amber-300/15 rounded-2xl p-8">
                         <div class="text-base font-bold text-amber-50 uppercase tracking-wider">Сезоны ещё не добавлены</div>
                         <p class="text-xs text-slate-400 mt-2 max-w-md mx-auto">Список конкурсов пуст. Администратор может создать новые сезоны через панель управления.</p>
                     </div>
                 ` : sortedContests.map(c => `
-                    <article onclick="navigateToView('contest-detail', '${c.id}')" class="hbu-aurora relative bg-[#0e0b0f]/90 hover:bg-[#161016] border border-amber-300/18 hover:border-amber-300/40 p-6 md:p-8 rounded-2xl backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
+                    <article onclick="navigateToView('contest-detail', '${c.id}')" class="hbu-aurora relative bg-[#3b0e17]/90 hover:bg-[#143627] border border-amber-300/18 hover:border-amber-300/40 p-6 md:p-8 rounded-2xl backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
                         <div>
                             <div class="flex items-center justify-between gap-2 text-xs mb-3">
                                 <span class="font-mono text-amber-300/90">${esc(c.date || '2026')}</span>
@@ -1643,8 +1848,9 @@ function getContestDetailHTML(contestId) {
     return `
         <div class="flex flex-col gap-8 page-fade">
             <!-- Шапка сезона -->
-            <div class="hbu-aurora relative flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#0e0b0f]/90 border border-amber-300/20 p-6 md:p-8 rounded-2xl backdrop-blur-xl">
-                <div>
+            <div data-snow-banner="contest" class="hbu-aurora relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#3b0e17]/90 border border-amber-300/20 p-6 pt-9 md:p-8 md:pt-10 rounded-2xl backdrop-blur-xl">
+                ${renderHollyCornerSVG('top-right')}
+                <div class="relative z-10">
                     <button onclick="navigateToView('contests')" class="text-xs font-semibold text-amber-300 hover:text-amber-100 uppercase tracking-wider mb-2 flex items-center gap-1 transition">
                         &larr; Все сезоны
                     </button>
@@ -1652,8 +1858,8 @@ function getContestDetailHTML(contestId) {
                     ${c.slogan ? `<div class="font-serif italic text-base text-amber-200/90 mt-1">«${esc(c.slogan)}»</div>` : ''}
                 </div>
 
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="navigateToView('voting')" class="hbu-cta-primary px-6 py-3 rounded-xl text-xs uppercase tracking-widest">
+                <div class="relative z-10 flex flex-wrap gap-2">
+                    <button onclick="navigateToView('voting')" class="hbu-cta-primary hbu-shine px-6 py-3 rounded-xl text-xs font-extrabold uppercase tracking-widest">
                         Голосовать
                     </button>
                 </div>
@@ -1662,7 +1868,7 @@ function getContestDetailHTML(contestId) {
             <!-- Основная информация и медиа -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Описание и ведущие -->
-                <div class="lg:col-span-2 bg-[#0e0b0f]/90 border border-amber-300/18 p-6 md:p-8 rounded-2xl backdrop-blur-xl flex flex-col gap-6">
+                <div class="lg:col-span-2 bg-[#3b0e17]/90 border border-amber-300/18 p-6 md:p-8 rounded-2xl backdrop-blur-xl flex flex-col gap-6">
                     <div>
                         <h2 class="hbu-eyebrow text-[10px] text-amber-300 uppercase mb-3">О событии</h2>
                         <div class="text-sm text-slate-200 leading-relaxed font-normal">${c.description ? renderRichText(c.description) : 'Информация о сезоне обновляется.'}</div>
@@ -1679,7 +1885,7 @@ function getContestDetailHTML(contestId) {
 
                     <!-- Факты "What do we know so far?" -->
                     ${c.knownDetails && c.knownDetails.length > 0 ? `
-                        <div class="bg-[#161016] border border-amber-300/18 p-6 rounded-2xl">
+                        <div class="bg-[#143627] border border-amber-300/18 p-6 rounded-2xl">
                             <h2 class="hbu-display text-lg text-amber-100 mb-4">What do we know so far?</h2>
                             <ul class="space-y-2.5 text-xs text-slate-300">
                                 ${c.knownDetails.map(detail => `
@@ -1695,7 +1901,7 @@ function getContestDetailHTML(contestId) {
 
                 <!-- Метаданные (Город, Зал, Победитель) -->
                 <div class="flex flex-col gap-6">
-                    <div class="bg-[#0e0b0f]/90 border border-amber-300/18 p-6 rounded-2xl backdrop-blur-xl flex flex-col gap-4 text-xs">
+                    <div class="bg-[#3b0e17]/90 border border-amber-300/18 p-6 rounded-2xl backdrop-blur-xl flex flex-col gap-4 text-xs">
                         <h2 class="hbu-eyebrow text-[10px] text-amber-300 uppercase border-b border-amber-300/15 pb-2.5">Детали организации</h2>
                         
                         <div>
@@ -1720,7 +1926,7 @@ function getContestDetailHTML(contestId) {
                     </div>
 
                     ${c.winner ? `
-                        <div class="hbu-aurora relative bg-gradient-to-br from-crimson-900/45 via-[#161016] to-pine-900/35 border border-amber-300/30 p-6 rounded-2xl backdrop-blur-xl">
+                        <div class="hbu-aurora relative bg-gradient-to-br from-crimson-900/45 via-[#143627] to-pine-900/35 border border-amber-300/30 p-6 rounded-2xl backdrop-blur-xl">
                             <div class="hbu-eyebrow text-[10px] text-amber-300 uppercase">Победитель сезона</div>
                             <div class="hbu-display text-2xl text-amber-50 mt-1.5">${esc(c.winner.country)}</div>
                             <div class="text-sm font-semibold text-amber-200 mt-0.5">${esc(c.winner.artist)}</div>
@@ -1734,7 +1940,7 @@ function getContestDetailHTML(contestId) {
             </div>
 
             <!-- Участвующие страны, видео-открытки и полные выступления -->
-            <div class="bg-[#0e0b0f]/90 border border-amber-300/18 p-6 md:p-8 rounded-2xl backdrop-blur-xl">
+            <div class="bg-[#3b0e17]/90 border border-amber-300/18 p-6 md:p-8 rounded-2xl backdrop-blur-xl">
                 <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2 mb-6 border-b border-amber-300/15 pb-4">
                     <div>
                         <div class="hbu-eyebrow text-[10px] text-amber-300 uppercase">Программа конкурса</div>
@@ -1759,7 +1965,7 @@ function getContestDetailHTML(contestId) {
                             const hasBoth = hasPostcardVid && hasPerfVid;
 
                             return `
-                            <div class="bg-[#161016]/95 border border-amber-300/18 hover:border-amber-300/38 p-5 rounded-2xl flex flex-col justify-between gap-4 transition shadow-xl">
+                            <div class="bg-[#143627]/95 border border-amber-300/18 hover:border-amber-300/38 p-5 rounded-2xl flex flex-col justify-between gap-4 transition shadow-xl">
                                 <div>
                                     <!-- Верхняя плашка карточки -->
                                     <div class="flex items-center justify-between gap-2 border-b border-amber-300/12 pb-3 mb-3">
@@ -1784,7 +1990,7 @@ function getContestDetailHTML(contestId) {
                                     </div>
 
                                     ${country.song ? `
-                                        <div class="text-xs text-slate-300 italic mb-3 flex items-center gap-1.5 bg-[#0b090d]/70 px-3 py-2 rounded-xl border border-amber-300/12">
+                                        <div class="text-xs text-slate-300 italic mb-3 flex items-center gap-1.5 bg-[#102c1f]/70 px-3 py-2 rounded-xl border border-amber-300/12">
                                             <span class="text-amber-300">♪</span>
                                             <span class="font-medium text-amber-50">«${esc(country.song)}»</span>
                                         </div>
@@ -1793,7 +1999,7 @@ function getContestDetailHTML(contestId) {
                                     <!-- МЕДИА-БЛОК (ВИДЕО-ОТКРЫТКА И/ИЛИ ВЫСТУПЛЕНИЕ) -->
                                     ${hasBoth ? `
                                         <!-- Переключатель вкладок: Открытка / Выступление -->
-                                        <div class="flex items-center gap-1.5 p-1 bg-[#0b090d] border border-amber-300/18 rounded-xl mb-3">
+                                        <div class="flex items-center gap-1.5 p-1 bg-[#102c1f] border border-amber-300/18 rounded-xl mb-3">
                                             <button 
                                                 id="tab-btn-postcard-${c.id}-${idx}" 
                                                 onclick="switchContestParticipantVideoTab('${c.id}', ${idx}, 'postcard')" 
@@ -1804,7 +2010,7 @@ function getContestDetailHTML(contestId) {
                                             <button 
                                                 id="tab-btn-perf-${c.id}-${idx}" 
                                                 onclick="switchContestParticipantVideoTab('${c.id}', ${idx}, 'performance')" 
-                                                class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#161016] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1">
+                                                class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#143627] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1">
                                                 <span>🎤</span>
                                                 <span>Выступление</span>
                                             </button>
@@ -1838,14 +2044,14 @@ function getContestDetailHTML(contestId) {
                                             ${renderVideoPlayerHTML(country.performanceVideo, 'Выступление: ' + country.country, 'w-full aspect-video rounded-2xl overflow-hidden border border-amber-300/18 bg-black')}
                                         </div>
                                     ` : `
-                                        <div class="py-6 px-4 rounded-2xl bg-[#0b090d]/70 border border-dashed border-amber-300/20 text-center flex flex-col items-center justify-center gap-2">
+                                        <div class="py-6 px-4 rounded-2xl bg-[#102c1f]/70 border border-dashed border-amber-300/20 text-center flex flex-col items-center justify-center gap-2">
                                             <span class="text-[11px] text-slate-400 font-medium">Видео-открытка и запись выступления готовятся к публикации</span>
                                         </div>
                                     `))}
 
                                     <!-- Текстовое описание открытки (если есть) -->
                                     ${country.postcard ? `
-                                        <div class="text-[11px] text-amber-100/90 bg-[#0b090d] p-3 rounded-xl border border-amber-300/15 mt-3 leading-relaxed">
+                                        <div class="text-[11px] text-amber-100/90 bg-[#102c1f] p-3 rounded-xl border border-amber-300/15 mt-3 leading-relaxed">
                                             <span class="font-bold text-amber-300 block mb-0.5 uppercase text-[9px] tracking-widest">Тематика открытки:</span>
                                             ${country.postcard}
                                         </div>
@@ -1872,11 +2078,11 @@ window.switchContestParticipantVideoTab = function(contestId, idx, tab) {
             postcardEl.classList.remove('hidden');
             perfEl.classList.add('hidden');
             postcardBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-300 text-[#12090d] shadow-md transition flex items-center justify-center gap-1";
-            perfBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#161016] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1";
+            perfBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#143627] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1";
         } else {
             postcardEl.classList.add('hidden');
             perfEl.classList.remove('hidden');
-            postcardBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#161016] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1";
+            postcardBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#143627] text-slate-300 hover:text-amber-50 border border-amber-300/15 transition flex items-center justify-center gap-1";
             perfBtn.className = "flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-300 text-[#12090d] shadow-md transition flex items-center justify-center gap-1";
         }
     }
@@ -1905,7 +2111,7 @@ function getNewsHTML() {
                         <button onclick="filterNews('${cat}')" class="text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-xl transition ${
                             currentNewsFilter === cat 
                                 ? 'bg-amber-300 text-[#12090d] shadow-md' 
-                                : 'bg-[#161016] text-slate-300 hover:text-amber-50 border border-amber-300/18'
+                                : 'bg-[#143627] text-slate-300 hover:text-amber-50 border border-amber-300/18'
                         }">
                             ${cat === 'all' ? 'Все' : cat}
                         </button>
@@ -1917,14 +2123,14 @@ function getNewsHTML() {
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 ${filteredNews.length === 0 ? `
-                    <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-16 bg-[#0e0b0f]/80 border border-amber-300/15 rounded-2xl p-8">
+                    <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-16 bg-[#3b0e17]/80 border border-amber-300/15 rounded-2xl p-8">
                         <div class="text-base font-bold text-amber-50 uppercase tracking-wider">Публикаций пока нет</div>
                         <p class="text-xs text-slate-400 mt-2 max-w-md mx-auto">В этой категории пока нет новостей. Созданные публикации появятся здесь автоматически.</p>
                     </div>
                 ` : filteredNews.map(n => `
-                    <article onclick="openNewsModal('${n.id}')" class="bg-[#0e0b0f]/90 hover:bg-[#161016] border border-amber-300/18 hover:border-amber-300/40 rounded-2xl overflow-hidden backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
+                    <article onclick="openNewsModal('${n.id}')" class="bg-[#3b0e17]/90 hover:bg-[#143627] border border-amber-300/18 hover:border-amber-300/40 rounded-2xl overflow-hidden backdrop-blur-xl transition shadow-xl cursor-pointer flex flex-col justify-between group">
                         ${n.coverImage ? `
-                            <div class="w-full h-48 overflow-hidden relative bg-[#161016]">
+                            <div class="w-full h-48 overflow-hidden relative bg-[#143627]">
                                 <img src="${n.coverImage}" alt="${esc(n.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                                 ${n.videoUrl ? `
                                     <div class="absolute bottom-3 right-3 bg-crimson-700/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-amber-200/30 text-[10px] font-bold text-amber-50 uppercase flex items-center gap-1 shadow-lg">
@@ -1933,7 +2139,7 @@ function getNewsHTML() {
                                 ` : ''}
                             </div>
                         ` : (n.videoUrl ? `
-                            <div class="w-full h-48 overflow-hidden relative bg-[#161016] flex items-center justify-center border-b border-amber-300/12 group-hover:bg-[#1f1420] transition">
+                            <div class="w-full h-48 overflow-hidden relative bg-[#143627] flex items-center justify-center border-b border-amber-300/12 group-hover:bg-[#1f1420] transition">
                                 <div class="text-center flex flex-col items-center gap-1.5">
                                     <div class="w-10 h-10 rounded-full bg-crimson-600/25 border border-crimson-400/45 flex items-center justify-center text-amber-200 text-sm">▶</div>
                                     <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Смотреть видео</span>
@@ -2040,7 +2246,8 @@ function getCalendarPageHTML() {
     return `
         <div class="w-full max-w-6xl mx-auto flex flex-col gap-6 page-fade">
             <!-- Шапка раздела -->
-            <div class="hbu-aurora bg-[#0e0b0f]/90 border border-amber-300/20 p-6 sm:p-8 rounded-2xl backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div data-snow-banner="calendar" class="hbu-aurora bg-[#3b0e17]/90 border border-amber-300/20 p-6 pt-9 sm:p-8 sm:pt-10 rounded-2xl backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+                ${renderHollyCornerSVG('top-right')}
                 <div class="relative z-10 flex flex-col gap-2 max-w-2xl">
                     <div class="flex items-center gap-2 text-xs text-amber-300">
                         <span class="hbu-eyebrow text-[10px] uppercase">Расписание событий</span>
@@ -2056,11 +2263,11 @@ function getCalendarPageHTML() {
                 </div>
 
                 <div class="relative z-10 flex flex-wrap md:flex-col items-start md:items-end gap-2 shrink-0">
-                    <div class="bg-[#161016] border border-amber-300/18 px-4 py-2.5 rounded-xl flex items-center gap-3 shadow-inner">
+                    <div class="bg-[#143627] border border-amber-300/18 px-4 py-2.5 rounded-xl flex items-center gap-3 shadow-inner">
                         <span class="text-xs text-slate-300 font-semibold">Официальных событий:</span>
                         <span class="text-sm font-bold font-mono text-amber-200">${totalAdminNotes}</span>
                     </div>
-                    <div class="bg-[#161016] border border-purple-400/25 px-4 py-2.5 rounded-xl flex items-center gap-3 shadow-inner">
+                    <div class="bg-[#143627] border border-purple-400/25 px-4 py-2.5 rounded-xl flex items-center gap-3 shadow-inner">
                         <span class="text-xs text-purple-200 font-semibold">Моих заметок:</span>
                         <span class="text-sm font-bold font-mono text-purple-200">${totalUserNotes}</span>
                     </div>
@@ -2081,12 +2288,12 @@ function getCalendarPageHTML() {
             <!-- Панель переключения месяцев и фильтрации -->
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
                 <!-- Вкладки месяцев -->
-                <div class="flex items-center gap-1.5 bg-[#0e0b0f]/90 border border-amber-300/18 p-1.5 rounded-2xl backdrop-blur-md overflow-x-auto">
+                <div class="flex items-center gap-1.5 bg-[#3b0e17]/90 border border-amber-300/18 p-1.5 rounded-2xl backdrop-blur-md overflow-x-auto">
                     ${months.map(m => `
                         <button onclick="setCalendarMonthIndex(${m.index})" class="px-4 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition flex items-center gap-2 ${
                             calendarViewMode === 'single' && selectedCalendarMonthIndex === m.index
                                 ? 'bg-amber-300 text-[#12090d] shadow-md font-bold'
-                                : 'text-slate-300 hover:text-amber-100 hover:bg-[#161016]'
+                                : 'text-slate-300 hover:text-amber-100 hover:bg-[#143627]'
                         }">
                             <span>${m.fullName}</span>
                         </button>
@@ -2097,7 +2304,7 @@ function getCalendarPageHTML() {
                     <button onclick="setCalendarViewMode('all3')" class="px-4 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition flex items-center gap-2 ${
                         calendarViewMode === 'all3'
                             ? 'bg-amber-300 text-[#12090d] shadow-md font-bold'
-                            : 'text-slate-300 hover:text-amber-100 hover:bg-[#161016]'
+                            : 'text-slate-300 hover:text-amber-100 hover:bg-[#143627]'
                     }">
                         <span>Все 3 месяца</span>
                     </button>
@@ -2108,43 +2315,43 @@ function getCalendarPageHTML() {
                     <button onclick="setCalendarFilter('all')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'all' 
                             ? 'bg-amber-300 text-[#12090d] border-amber-200 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-slate-300 border-amber-300/18 hover:border-amber-300/40'
+                            : 'bg-[#3b0e17]/85 text-slate-300 border-amber-300/18 hover:border-amber-300/40'
                     }">Все</button>
 
                     <button onclick="setCalendarFilter('contest')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'contest' 
                             ? 'bg-amber-300 text-[#12090d] border-amber-200 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-amber-200 border-amber-300/25 hover:border-amber-300/50'
+                            : 'bg-[#3b0e17]/85 text-amber-200 border-amber-300/25 hover:border-amber-300/50'
                     }">🏆 Конкурсы</button>
 
                     <button onclick="setCalendarFilter('announcement')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'announcement' 
                             ? 'bg-sky-400 text-[#0c1118] border-sky-300 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-sky-300 border-sky-500/30 hover:border-sky-400'
+                            : 'bg-[#3b0e17]/85 text-sky-300 border-sky-500/30 hover:border-sky-400'
                     }">📢 Анонсы</button>
 
                     <button onclick="setCalendarFilter('event')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'event' 
                             ? 'bg-emerald-400 text-[#091410] border-emerald-300 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
+                            : 'bg-[#3b0e17]/85 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
                     }">🎪 Ивенты</button>
 
                     <button onclick="setCalendarFilter('holiday')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'holiday' 
                             ? 'bg-crimson-500 text-amber-50 border-crimson-400 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-rose-300 border-rose-500/30 hover:border-rose-400'
+                            : 'bg-[#3b0e17]/85 text-rose-300 border-rose-500/30 hover:border-rose-400'
                     }">🎉 Праздники</button>
 
                     <button onclick="setCalendarFilter('personal')" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition border ${
                         calendarFilter === 'personal' 
                             ? 'bg-purple-400 text-[#120c18] border-purple-300 font-bold' 
-                            : 'bg-[#0e0b0f]/85 text-purple-300 border-purple-500/30 hover:border-purple-400'
+                            : 'bg-[#3b0e17]/85 text-purple-300 border-purple-500/30 hover:border-purple-400'
                     }">📌 Мои заметки</button>
                 </div>
             </div>
 
             <!-- Легенда видов заметок -->
-            <div class="bg-[#0e0b0f]/75 border border-amber-300/15 px-4 py-3 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3 text-[11px]">
+            <div class="bg-[#3b0e17]/75 border border-amber-300/15 px-4 py-3 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3 text-[11px]">
                 <div class="flex flex-wrap items-center gap-3 sm:gap-4">
                     <span class="text-amber-300/80 font-bold uppercase tracking-wider text-[10px]">Виды заметок:</span>
                     <div class="flex items-center gap-1.5 text-sky-300">
@@ -2176,13 +2383,13 @@ function getCalendarPageHTML() {
 
             <!-- Сетка календаря -->
             ${calendarViewMode === 'single' ? `
-                <div class="bg-[#0e0b0f]/90 border border-amber-300/18 p-4 sm:p-7 rounded-2xl backdrop-blur-xl shadow-2xl">
+                <div class="bg-[#3b0e17]/90 border border-amber-300/18 p-4 sm:p-7 rounded-2xl backdrop-blur-xl shadow-2xl">
                     ${renderSingleMonthCalendarHTML(months[selectedCalendarMonthIndex])}
                 </div>
             ` : `
                 <div class="flex flex-col gap-8">
                     ${months.map(m => `
-                        <div class="bg-[#0e0b0f]/90 border border-amber-300/18 p-4 sm:p-7 rounded-2xl backdrop-blur-xl shadow-2xl">
+                        <div class="bg-[#3b0e17]/90 border border-amber-300/18 p-4 sm:p-7 rounded-2xl backdrop-blur-xl shadow-2xl">
                             ${renderSingleMonthCalendarHTML(m)}
                         </div>
                     `).join('')}
@@ -2241,7 +2448,7 @@ function renderSingleMonthCalendarHTML(monthObj) {
 
         const typeCfg = primaryAdminNote ? (CALENDAR_TYPE_MAP[primaryAdminNote.type] || CALENDAR_TYPE_MAP.announcement) : null;
 
-        let cellBorderClass = 'border-amber-300/15 hover:border-amber-300/40 bg-[#161016]/90';
+        let cellBorderClass = 'border-amber-300/15 hover:border-amber-300/40 bg-[#143627]/90';
         if (primaryAdminNote && matchesFilter) {
             cellBorderClass = typeCfg.cellClass;
         } else if (userNote && matchesFilter) {
@@ -2406,7 +2613,7 @@ function renderUpcomingEventsListHTML(months) {
     allItems.sort((a, b) => a.date.localeCompare(b.date));
 
     return `
-        <div class="bg-[#0e0b0f]/90 border border-amber-300/18 p-6 sm:p-8 rounded-2xl backdrop-blur-xl shadow-2xl flex flex-col gap-5">
+        <div class="bg-[#3b0e17]/90 border border-amber-300/18 p-6 sm:p-8 rounded-2xl backdrop-blur-xl shadow-2xl flex flex-col gap-5">
             <div class="flex items-center justify-between border-b border-amber-300/15 pb-3">
                 <h3 class="hbu-display text-xl text-amber-50">
                     События на ближайшие 3 месяца
@@ -2417,7 +2624,7 @@ function renderUpcomingEventsListHTML(months) {
             </div>
 
             ${allItems.length === 0 ? `
-                <div class="p-8 text-center bg-[#161016] border border-dashed border-amber-300/18 rounded-2xl">
+                <div class="p-8 text-center bg-[#143627] border border-dashed border-amber-300/18 rounded-2xl">
                     <p class="text-xs text-slate-400 uppercase font-semibold tracking-wider">
                         Нет запланированных событий по выбранному фильтру
                     </p>
@@ -2439,7 +2646,7 @@ function renderUpcomingEventsListHTML(months) {
                         } catch (e) {}
 
                         return `
-                            <div onclick="openCalendarDayModal('${item.date}')" class="cursor-pointer group bg-[#161016] hover:bg-[#1f1620] border border-amber-300/15 hover:border-amber-300/40 p-4 sm:p-5 rounded-2xl transition flex flex-col justify-between gap-3 shadow">
+                            <div onclick="openCalendarDayModal('${item.date}')" class="cursor-pointer group bg-[#143627] hover:bg-[#1f1620] border border-amber-300/15 hover:border-amber-300/40 p-4 sm:p-5 rounded-2xl transition flex flex-col justify-between gap-3 shadow">
                                 <div class="flex flex-col gap-2">
                                     <div class="flex items-center justify-between gap-2 flex-wrap">
                                         <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg border ${typeCfg.badgeClass}">
@@ -2580,7 +2787,7 @@ function renderCalendarModalBody(dateStr) {
                     <!-- Тип события -->
                     <div>
                         <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">Тип события</label>
-                        <select id="cal-admin-input-type" class="w-full bg-[#0b090d] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition font-medium">
+                        <select id="cal-admin-input-type" class="w-full bg-[#102c1f] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition font-medium">
                             <option value="announcement" ${existingNote.type === 'announcement' ? 'selected' : ''}>📢 Анонс (Важная информация)</option>
                             <option value="contest" ${existingNote.type === 'contest' ? 'selected' : ''}>🏆 Конкурс HariVision (День соревнований)</option>
                             <option value="event" ${existingNote.type === 'event' ? 'selected' : ''}>🎪 Ивент (Спецпроект, встреча, трансляция)</option>
@@ -2591,21 +2798,21 @@ function renderCalendarModalBody(dateStr) {
                     <!-- Заголовок -->
                     <div>
                         <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">Заголовок события *</label>
-                        <input type="text" id="cal-admin-input-title" value="${(existingNote.title || '').replace(/"/g, '&quot;')}" placeholder="Например: HariVision Winter 2027: Финал голосования" class="w-full bg-[#0b090d] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition" />
+                        <input type="text" id="cal-admin-input-title" value="${(existingNote.title || '').replace(/"/g, '&quot;')}" placeholder="Например: HariVision Winter 2027: Финал голосования" class="w-full bg-[#102c1f] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition" />
                     </div>
 
                     <!-- Описание события -->
                     <div>
                         <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">Подробное описание события</label>
-                        <textarea id="cal-admin-input-text" rows="4" placeholder="Расскажите подробнее о мероприятии, правилах или времени..." class="w-full bg-[#0b090d] border border-amber-300/25 p-3.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition leading-relaxed">${existingNote.text || ''}</textarea>
+                        <textarea id="cal-admin-input-text" rows="4" placeholder="Расскажите подробнее о мероприятии, правилах или времени..." class="w-full bg-[#102c1f] border border-amber-300/25 p-3.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition leading-relaxed">${existingNote.text || ''}</textarea>
                     </div>
 
                     <!-- Фотография (загрузка файла или прямая ссылка) -->
                     <div>
                         <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">Изображение или постер</label>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="text" id="cal-admin-input-photo-url" value="${(existingNote.photoUrl || '').replace(/"/g, '&quot;')}" placeholder="https://example.com/poster.jpg или загрузите файл" oninput="updateCalAdminPhotoPreview(this.value)" class="flex-1 bg-[#0b090d] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition" />
-                            <label class="px-4 py-2.5 bg-[#161016] hover:bg-amber-300/15 border border-amber-300/25 text-amber-200 font-bold text-xs uppercase tracking-wider rounded-xl cursor-pointer transition flex items-center justify-center gap-1.5 shrink-0">
+                            <input type="text" id="cal-admin-input-photo-url" value="${(existingNote.photoUrl || '').replace(/"/g, '&quot;')}" placeholder="https://example.com/poster.jpg или загрузите файл" oninput="updateCalAdminPhotoPreview(this.value)" class="flex-1 bg-[#102c1f] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition" />
+                            <label class="px-4 py-2.5 bg-[#143627] hover:bg-amber-300/15 border border-amber-300/25 text-amber-200 font-bold text-xs uppercase tracking-wider rounded-xl cursor-pointer transition flex items-center justify-center gap-1.5 shrink-0">
                                 <span>📁</span>
                                 <span>Файл</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handleCalendarAdminImageUpload(event)" />
@@ -2624,12 +2831,12 @@ function renderCalendarModalBody(dateStr) {
                     <!-- Видеозапись или трансляция -->
                     <div>
                         <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">Ссылка на видео (YouTube / Rutube / MP4)</label>
-                        <input type="text" id="cal-admin-input-video-url" value="${(existingNote.videoUrl || '').replace(/"/g, '&quot;')}" placeholder="https://www.youtube.com/watch?v=... или Rutube" class="w-full bg-[#0b090d] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition font-mono" />
+                        <input type="text" id="cal-admin-input-video-url" value="${(existingNote.videoUrl || '').replace(/"/g, '&quot;')}" placeholder="https://www.youtube.com/watch?v=... или Rutube" class="w-full bg-[#102c1f] border border-amber-300/25 px-3.5 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-amber-300 transition font-mono" />
                     </div>
 
                     <!-- Чекбокс Web Push уведомления -->
-                    <label class="flex items-center gap-3 bg-[#161016] p-3 rounded-xl border border-amber-300/18 cursor-pointer hover:border-amber-300/40 transition">
-                        <input type="checkbox" id="cal-admin-input-notify" class="w-4 h-4 rounded text-amber-300 focus:ring-0 bg-[#0b090d] border-amber-300/40" />
+                    <label class="flex items-center gap-3 bg-[#143627] p-3 rounded-xl border border-amber-300/18 cursor-pointer hover:border-amber-300/40 transition">
+                        <input type="checkbox" id="cal-admin-input-notify" class="w-4 h-4 rounded text-amber-300 focus:ring-0 bg-[#102c1f] border-amber-300/40" />
                         <span class="text-xs text-slate-200 font-medium leading-tight">
                             <b>Отправить Web Push уведомление</b> всем подписчикам HariVision
                         </span>
@@ -2637,7 +2844,7 @@ function renderCalendarModalBody(dateStr) {
 
                     <!-- Кнопки формы -->
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-amber-300/18">
-                        <button type="button" onclick="cancelEditAdminEvent('${dateStr}')" class="px-4 py-2 bg-[#161016] text-slate-300 font-bold text-xs uppercase rounded-xl border border-white/10 hover:bg-white/5 transition">
+                        <button type="button" onclick="cancelEditAdminEvent('${dateStr}')" class="px-4 py-2 bg-[#143627] text-slate-300 font-bold text-xs uppercase rounded-xl border border-white/10 hover:bg-white/5 transition">
                             Отмена
                         </button>
                         <button type="button" id="cal-admin-save-btn" onclick="saveAdminCalendarNoteFromModal('${dateStr}')" class="hbu-cta-primary px-5 py-2 text-xs uppercase tracking-wider rounded-xl flex items-center gap-1.5">
@@ -2665,7 +2872,7 @@ function renderCalendarModalBody(dateStr) {
                 ${dayAdminNotes.map(note => {
                     const typeCfg = CALENDAR_TYPE_MAP[note.type] || CALENDAR_TYPE_MAP.announcement;
                     return `
-                        <div class="bg-[#161016] border ${typeCfg.cellClass} p-5 sm:p-6 rounded-2xl flex flex-col gap-4 shadow-xl">
+                        <div class="bg-[#143627] border ${typeCfg.cellClass} p-5 sm:p-6 rounded-2xl flex flex-col gap-4 shadow-xl">
                             <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
                                 <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-lg border ${typeCfg.badgeClass}">
                                     ${typeCfg.icon} ${typeCfg.label}
@@ -2708,7 +2915,7 @@ function renderCalendarModalBody(dateStr) {
                                 </span>
                                 ${isAdmin ? `
                                     <div class="flex items-center gap-2">
-                                        <button type="button" onclick="startEditAdminEvent('${dateStr}', '${note.id}')" class="px-3.5 py-1.5 bg-[#0b090d] hover:bg-amber-300/15 border border-amber-300/35 text-amber-200 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5">
+                                        <button type="button" onclick="startEditAdminEvent('${dateStr}', '${note.id}')" class="px-3.5 py-1.5 bg-[#102c1f] hover:bg-amber-300/15 border border-amber-300/35 text-amber-200 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5">
                                             <span>Изменить</span>
                                         </button>
                                         <button type="button" onclick="deleteAdminCalendarNoteFromModal('${note.id}', '${dateStr}')" class="px-3.5 py-1.5 bg-crimson-950/60 hover:bg-crimson-900/70 border border-crimson-500/40 text-rose-200 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5">
@@ -2727,7 +2934,7 @@ function renderCalendarModalBody(dateStr) {
 
                 ${(!isEditingAdminNote && isAdmin) ? `
                     <div class="flex justify-end pt-1">
-                        <button type="button" onclick="startEditAdminEvent('${dateStr}', null)" class="px-4 py-2 bg-[#161016] hover:bg-amber-300/15 border border-amber-300/25 text-amber-200 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5 shadow">
+                        <button type="button" onclick="startEditAdminEvent('${dateStr}', null)" class="px-4 py-2 bg-[#143627] hover:bg-amber-300/15 border border-amber-300/25 text-amber-200 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5 shadow">
                             <span>＋</span>
                             <span>Добавить ещё событие на эту дату</span>
                         </button>
@@ -2737,7 +2944,7 @@ function renderCalendarModalBody(dateStr) {
         `;
     } else if (!isEditingAdminNote) {
         html += `
-            <div class="p-5 bg-[#161016]/70 border border-amber-300/18 rounded-2xl flex flex-col items-center justify-center gap-3 text-center">
+            <div class="p-5 bg-[#143627]/70 border border-amber-300/18 rounded-2xl flex flex-col items-center justify-center gap-3 text-center">
                 <p class="text-xs text-slate-400 font-medium">
                     На эту дату нет запланированных официальных событий HariVision.
                 </p>
@@ -2757,7 +2964,7 @@ function renderCalendarModalBody(dateStr) {
 
     // 2. Личная заметка пользователя (хранится в localStorage)
     html += `
-        <div class="bg-[#120d14] border border-purple-400/25 p-5 rounded-2xl flex flex-col gap-3 shadow-inner">
+        <div class="bg-[#4a121d] border border-purple-400/25 p-5 rounded-2xl flex flex-col gap-3 shadow-inner">
             <div class="flex items-center justify-between border-b border-purple-400/18 pb-2.5">
                 <div class="flex items-center gap-2">
                     <span class="text-base">📌</span>
@@ -2772,10 +2979,10 @@ function renderCalendarModalBody(dateStr) {
 
             ${isEditingUserNote ? `
                 <div class="flex flex-col gap-3 pt-1">
-                    <textarea id="cal-user-note-input" rows="3" placeholder="Напишите вашу заметку, напоминание или план..." class="w-full bg-[#0b090d] border border-purple-400/35 p-3 text-xs text-white rounded-xl focus:outline-none focus:border-purple-300 leading-relaxed">${userNote ? userNote.text : ''}</textarea>
+                    <textarea id="cal-user-note-input" rows="3" placeholder="Напишите вашу заметку, напоминание или план..." class="w-full bg-[#102c1f] border border-purple-400/35 p-3 text-xs text-white rounded-xl focus:outline-none focus:border-purple-300 leading-relaxed">${userNote ? userNote.text : ''}</textarea>
                     
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" onclick="cancelEditPersonalNote('${dateStr}')" class="px-4 py-2 bg-[#161016] text-slate-300 font-bold text-xs uppercase rounded-xl border border-white/10 hover:bg-white/5 transition">
+                        <button type="button" onclick="cancelEditPersonalNote('${dateStr}')" class="px-4 py-2 bg-[#143627] text-slate-300 font-bold text-xs uppercase rounded-xl border border-white/10 hover:bg-white/5 transition">
                             Отмена
                         </button>
                         <button type="button" onclick="savePersonalNote('${dateStr}')" class="px-5 py-2 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-400 text-white font-bold text-xs uppercase rounded-xl shadow-lg transition">
@@ -2785,7 +2992,7 @@ function renderCalendarModalBody(dateStr) {
                 </div>
             ` : (userNote ? `
                 <div class="flex flex-col gap-3 pt-1">
-                    <div class="p-3.5 bg-[#0b090d] border border-purple-400/20 rounded-xl text-xs text-slate-200 font-medium whitespace-pre-wrap leading-relaxed">
+                    <div class="p-3.5 bg-[#102c1f] border border-purple-400/20 rounded-xl text-xs text-slate-200 font-medium whitespace-pre-wrap leading-relaxed">
                         ${userNote.text}
                     </div>
 
@@ -2794,7 +3001,7 @@ function renderCalendarModalBody(dateStr) {
                             Обновлено: ${userNote.updatedAt ? new Date(userNote.updatedAt).toLocaleDateString('ru-RU') : ''}
                         </span>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="startEditPersonalNote('${dateStr}')" class="px-3 py-1.5 bg-[#161016] hover:bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold text-xs uppercase rounded-lg transition">
+                            <button type="button" onclick="startEditPersonalNote('${dateStr}')" class="px-3 py-1.5 bg-[#143627] hover:bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold text-xs uppercase rounded-lg transition">
                                 Изменить
                             </button>
                             <button type="button" onclick="deletePersonalNote('${dateStr}')" class="px-3 py-1.5 bg-crimson-950/50 hover:bg-crimson-900/60 border border-crimson-500/30 text-rose-200 font-bold text-xs uppercase rounded-lg transition">
@@ -3022,7 +3229,7 @@ window.closeCalendarModal = function() {
 function getVotingPageHTML() {
     return `
         <div class="w-full max-w-2xl mx-auto flex flex-col gap-4">
-            <div id="app-card" class="hbu-aurora relative w-full bg-[#0e0b0f]/92 border border-amber-300/20 p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col justify-between min-h-[480px]">
+            <div id="app-card" data-snow-banner="voting" class="hbu-aurora relative overflow-hidden w-full bg-[#3b0e17]/92 border border-amber-300/20 p-6 pt-9 md:p-8 md:pt-10 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col justify-between min-h-[480px]">
                 <!-- Динамический контент карточки -->
             </div>
         </div>
@@ -3099,12 +3306,12 @@ function renderVotingCard() {
                 <div class="mb-5 scale-110">${getHeartSVG()}</div>
                 <h1 class="hbu-wordmark text-3xl md:text-5xl mb-2">Hari<span class="hbu-prism-v">V</span>ision</h1>
                 <div class="hbu-eyebrow text-[11px] text-amber-300 uppercase mb-8">${isNational ? 'Национальное голосование участников' : 'Public Voting · Performance Contest'}</div>
-                <div class="w-full max-w-md bg-[#161016]/90 border border-amber-300/18 p-7 sm:p-8 rounded-2xl">
+                <div class="w-full max-w-md bg-[#143627]/90 border border-amber-300/18 p-7 sm:p-8 rounded-2xl">
                     <h2 class="hbu-display text-xl text-amber-50 mb-2">${isNational ? 'Голосование жителей стран' : 'Голосование зрителей'}</h2>
                     <p class="text-xs text-slate-300 font-normal mb-6 leading-relaxed">Вам доступно 10 голосов. Распределите их между номерами (до 5 голосов одному выступлению).</p>
                     
                     ${!currentAuthUser ? `
-                        <div class="mb-5 p-3.5 rounded-xl bg-[#0b090d] border border-amber-300/18 text-left flex items-center justify-between gap-3">
+                        <div class="mb-5 p-3.5 rounded-xl bg-[#102c1f] border border-amber-300/18 text-left flex items-center justify-between gap-3">
                             <div>
                                 <div class="text-xs font-semibold text-amber-200 mb-0.5">Голосование зрителя</div>
                                 <div class="text-[11px] text-slate-400">Доступно без входа. Артисты могут войти в аккаунт.</div>
@@ -3120,7 +3327,7 @@ function renderVotingCard() {
                             <button onclick="handleLogout()" class="text-[10px] text-slate-400 hover:text-rose-300 uppercase font-bold transition">Сменить</button>
                         </div>
                     ` : `
-                        <div class="mb-5 p-3 rounded-xl bg-[#0b090d] border border-amber-300/18 text-left flex items-center justify-between">
+                        <div class="mb-5 p-3 rounded-xl bg-[#102c1f] border border-amber-300/18 text-left flex items-center justify-between">
                             <div>
                                 <div class="text-xs font-bold text-amber-50 uppercase">${currentAuthUser.displayName}</div>
                                 <div class="text-[10px] text-slate-400">Аккаунт Зрителя: доступны все номера</div>
@@ -3149,7 +3356,7 @@ function renderVotingCard() {
                     <h2 class="hbu-display text-2xl text-amber-50">Повтор выступлений</h2>
                     <span class="text-[11px] font-mono text-amber-300">~02:00</span>
                 </div>
-                <div class="relative w-full aspect-video bg-[#0b090d] border border-amber-300/20 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="relative w-full aspect-video bg-[#102c1f] border border-amber-300/20 rounded-2xl overflow-hidden shadow-2xl">
                     ${recapPlayer}
                 </div>
                 <div class="flex flex-col md:flex-row gap-4 pt-2">
@@ -3171,7 +3378,7 @@ function renderVotingCard() {
                 </header>
                 <ul class="flex flex-col gap-2">
                     ${rows.map(({ participant: p, count }) => `
-                        <li class="flex items-center justify-between gap-4 bg-[#161016] border border-amber-300/18 p-3 rounded-xl">
+                        <li class="flex items-center justify-between gap-4 bg-[#143627] border border-amber-300/18 p-3 rounded-xl">
                             <div>
                                 <p class="text-sm font-bold text-amber-50">${esc([p.flag, p.artist || p.name || p.country].filter(Boolean).join(' '))}</p>
                                 ${p.song ? `<p class="text-xs text-slate-300 italic">«${esc(p.song)}»</p>` : ''}
@@ -3212,7 +3419,7 @@ function renderVotingCard() {
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         ${uniqueCountries.map(item => `
-                            <button onclick="selectRepresentative('${item.country.replace(/'/g, "\\'")}')" class="bg-[#161016] hover:bg-amber-300/10 border border-amber-300/18 hover:border-amber-300/45 p-4 text-left transition rounded-2xl flex items-center gap-3">
+                            <button onclick="selectRepresentative('${item.country.replace(/'/g, "\\'")}')" class="bg-[#143627] hover:bg-amber-300/10 border border-amber-300/18 hover:border-amber-300/45 p-4 text-left transition rounded-2xl flex items-center gap-3">
                                 <span class="text-2xl">${item.flag}</span>
                                 <div class="truncate">
                                     <div class="text-sm font-bold text-amber-50 uppercase truncate">${item.country}</div>
@@ -3239,7 +3446,7 @@ function renderVotingCard() {
                         <div class="text-[11px] text-amber-300/85 font-medium">Максимум 5 голосов на одно выступление</div>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="text-xs font-mono font-bold text-amber-200 bg-[#161016] border border-amber-300/25 px-3 py-1 rounded-lg"><span id="voting-timer">${formatTimer()}</span></span>
+                        <span class="text-xs font-mono font-bold text-amber-200 bg-[#143627] border border-amber-300/25 px-3 py-1 rounded-lg"><span id="voting-timer">${formatTimer()}</span></span>
                         <button onclick="navigateToVotingSubPage('recap')" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300 hover:text-amber-100 transition">↺ Повтор</button>
                     </div>
                 </div>
@@ -3261,7 +3468,7 @@ function renderVotingCard() {
                         <button onclick="handleLogout()" class="text-[10px] uppercase font-bold text-slate-400 hover:text-rose-300 transition">Сменить</button>
                     </div>
                 ` : `
-                    <div class="flex items-center justify-between bg-[#161016] border border-amber-300/18 p-3 rounded-xl">
+                    <div class="flex items-center justify-between bg-[#143627] border border-amber-300/18 p-3 rounded-xl">
                         <div>
                             <div class="text-xs font-bold text-amber-50 uppercase">${currentAuthUser.displayName} · Зритель</div>
                             <div class="text-[10px] text-slate-400">Доступно голосование за любые номера</div>
@@ -3269,18 +3476,18 @@ function renderVotingCard() {
                         <button onclick="handleLogout()" class="text-[10px] uppercase font-bold text-slate-400 hover:text-rose-300 transition">Сменить</button>
                     </div>
                 `) : `
-                    <div class="flex items-center justify-between bg-[#161016] border border-amber-300/18 p-3 rounded-xl text-xs">
+                    <div class="flex items-center justify-between bg-[#143627] border border-amber-300/18 p-3 rounded-xl text-xs">
                         <span class="text-slate-300 font-medium">Голосование зрителя</span>
                         <button onclick="openAuthModal('voting')" class="text-[11px] font-semibold text-amber-300 hover:text-amber-100 uppercase underline">Войти как артист</button>
                     </div>
                 `)}
 
-                <div class="bg-[#161016] border border-amber-300/18 p-3.5 rounded-xl">
+                <div class="bg-[#143627] border border-amber-300/18 p-3.5 rounded-xl">
                     <label class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1.5">Ваше имя / Псевдоним</label>
-                    <input type="text" id="voter-name-input" value="${esc(userName || currentAuthUser?.displayName || '')}" oninput="updateUserName(this.value)" placeholder="Введите ваше имя..." class="w-full bg-[#0b090d] border border-amber-300/20 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-300 rounded-lg" />
+                    <input type="text" id="voter-name-input" value="${esc(userName || currentAuthUser?.displayName || '')}" oninput="updateUserName(this.value)" placeholder="Введите ваше имя..." class="w-full bg-[#102c1f] border border-amber-300/20 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-300 rounded-lg" />
                 </div>
 
-                <div class="bg-[#161016] border border-amber-300/18 p-3.5 rounded-xl flex items-center justify-between">
+                <div class="bg-[#143627] border border-amber-300/18 p-3.5 rounded-xl flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wider text-amber-100">Доступно голосов:</span>
                     <div class="flex items-center gap-2">
                         <span id="remaining-votes-counter" class="text-2xl font-bold font-mono ${remainingVotes === 0 ? 'text-amber-300/45' : 'text-amber-200'}">${remainingVotes}</span>
@@ -3298,7 +3505,7 @@ function renderVotingCard() {
                             return `
                                 <div id="vote-row-${p.id}" class="flex items-center justify-between bg-[#130b12]/80 border border-crimson-500/25 p-3 rounded-xl opacity-75">
                                     <div class="flex items-center gap-3 truncate min-w-0 pr-2">
-                                        <span class="text-xs font-mono font-bold text-slate-500 px-2 py-0.5 bg-[#0b090d] rounded border border-slate-800">#${displayNumber}</span>
+                                        <span class="text-xs font-mono font-bold text-slate-500 px-2 py-0.5 bg-[#102c1f] rounded border border-slate-800">#${displayNumber}</span>
                                         ${p.flag ? `<span class="text-base opacity-70">${p.flag}</span>` : ''}
                                         <div class="truncate">
                                             <div class="text-sm font-bold text-slate-300 truncate">${displayName}</div>
@@ -3318,9 +3525,9 @@ function renderVotingCard() {
                         const canSub = count > 0;
 
                         return `
-                            <div id="vote-row-${p.id}" class="flex items-center justify-between ${count > 0 ? 'bg-[#1c131c] border border-amber-300/40' : 'bg-[#161016] border border-amber-300/15'} p-3 rounded-xl transition">
+                            <div id="vote-row-${p.id}" class="flex items-center justify-between ${count > 0 ? 'bg-[#631724] border border-amber-300/40' : 'bg-[#143627] border border-amber-300/15'} p-3 rounded-xl transition">
                                 <div class="flex items-center gap-3 truncate min-w-0 pr-2">
-                                    <span class="text-xs font-mono font-bold text-amber-300 px-2 py-0.5 bg-[#0b090d] rounded border border-amber-300/20">#${displayNumber}</span>
+                                    <span class="text-xs font-mono font-bold text-amber-300 px-2 py-0.5 bg-[#102c1f] rounded border border-amber-300/20">#${displayNumber}</span>
                                     ${p.flag ? `<span class="text-base">${p.flag}</span>` : ''}
                                     <div class="truncate">
                                         <div class="text-sm font-bold text-amber-50 truncate">${displayName}</div>
@@ -3329,9 +3536,9 @@ function renderVotingCard() {
                                 </div>
                                 
                                 <div class="flex items-center gap-3 shrink-0">
-                                    <button id="vote-minus-${p.id}" onclick="changeVote('${p.id}', -1)" class="w-8 h-8 flex items-center justify-center bg-[#0b090d] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canSub ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition">-</button>
+                                    <button id="vote-minus-${p.id}" onclick="changeVote('${p.id}', -1)" class="w-8 h-8 flex items-center justify-center bg-[#102c1f] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canSub ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition">-</button>
                                     <span id="vote-count-${p.id}" class="w-6 text-center font-mono font-bold text-base ${count > 0 ? 'text-amber-200' : 'text-slate-500'}">${count}</span>
-                                    <button id="vote-plus-${p.id}" onclick="changeVote('${p.id}', 1)" class="w-8 h-8 flex items-center justify-center bg-[#0b090d] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canAdd ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition">+</button>
+                                    <button id="vote-plus-${p.id}" onclick="changeVote('${p.id}', 1)" class="w-8 h-8 flex items-center justify-center bg-[#102c1f] border border-amber-300/20 text-amber-200 font-bold rounded-lg ${!canAdd ? 'opacity-30 cursor-not-allowed' : 'hover:bg-amber-300/15 active:scale-95'} transition">+</button>
                                 </div>
                             </div>
                         `;
@@ -3531,8 +3738,9 @@ subscribeState((state) => {
     }
 });
 
-// Первоначальный рендер
+// Первоначальный рендер и запуск интерактивного снега на баннерах
 renderMainView();
+initBannerSnowEngine();
 
 // Инициализация отображения статуса уведомлений и фоновой подписки Web Push
 updateNotificationUI();
@@ -3555,7 +3763,7 @@ export function showToast(title, body = '', url = '') {
         document.body.appendChild(container);
     }
     const toast = document.createElement('div');
-    toast.className = 'bg-[#161016]/95 border border-amber-300/35 text-amber-50 p-3.5 rounded-2xl shadow-2xl backdrop-blur-xl flex items-start gap-3 transition-all duration-300 transform translate-y-3 opacity-0 pointer-events-auto cursor-pointer hover:border-amber-300/60';
+    toast.className = 'bg-[#143627]/95 border border-amber-300/35 text-amber-50 p-3.5 rounded-2xl shadow-2xl backdrop-blur-xl flex items-start gap-3 transition-all duration-300 transform translate-y-3 opacity-0 pointer-events-auto cursor-pointer';
     toast.innerHTML = `
         <span class="text-amber-300 text-base flex-shrink-0 mt-0.5">✦</span>
         <div class="flex-1 min-w-0">

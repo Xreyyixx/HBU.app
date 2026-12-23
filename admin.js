@@ -423,7 +423,7 @@ window.switchAdminTab = function(tabName) {
             if (btn) btn.className = "px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider bg-amber-500 text-slate-950 shadow-md transition flex items-center gap-2";
             if (sec) sec.classList.remove('hidden');
         } else {
-            if (btn) btn.className = "px-5 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-wider bg-[#161016] text-slate-300 hover:text-amber-300 border border-amber-500/20 transition flex items-center gap-2";
+            if (btn) btn.className = "px-5 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-wider bg-[#143627] text-slate-300 hover:text-amber-300 border border-amber-500/20 transition flex items-center gap-2";
             if (sec) sec.classList.add('hidden');
         }
     });
@@ -672,7 +672,7 @@ window.inspectVote = function(voteId) {
                 const songInfo = participant && participant.song ? ` «${participant.song}»` : '';
 
                 return `
-                    <div class="flex justify-between items-center bg-[#161016] border border-amber-500/20 p-3 rounded-2xl text-xs">
+                    <div class="flex justify-between items-center bg-[#143627] border border-amber-500/20 p-3 rounded-2xl text-xs">
                         <div class="flex flex-col">
                             <span class="font-bold text-slate-100">${name}</span>
                             <span class="text-[10px] text-slate-400">${countryArtist}${songInfo}</span>
@@ -723,7 +723,7 @@ function renderAdminParticipants() {
     }
 
     container.innerHTML = list.map((p, idx) => `
-        <div class="bg-[#161016] border border-amber-500/20 hover:border-amber-500/40 p-4 rounded-2xl flex flex-col justify-between transition shadow-sm">
+        <div class="bg-[#143627] border border-amber-500/20 hover:border-amber-500/40 p-4 rounded-2xl flex flex-col justify-between transition shadow-sm">
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
@@ -736,11 +736,11 @@ function renderAdminParticipants() {
                 <h3 class="text-sm font-bold text-white uppercase truncate">${p.name || `Number ${p.number}`}</h3>
                 <div class="text-xs text-amber-300 font-medium truncate">${p.country || 'Без страны'} • ${p.artist || 'Артист не указан'}</div>
                 <div class="text-[11px] text-slate-400 italic truncate mb-1">«${p.song || 'Песня не указана'}»</div>
-                ${p.artistLogin ? `<div class="text-[9px] text-amber-400/90 font-mono bg-[#0b090d] px-2 py-0.5 rounded border border-amber-500/20 truncate">🔑 Логин: ${p.artistLogin}</div>` : ''}
+                ${p.artistLogin ? `<div class="text-[9px] text-amber-400/90 font-mono bg-[#102c1f] px-2 py-0.5 rounded border border-amber-500/20 truncate">🔑 Логин: ${p.artistLogin}</div>` : ''}
             </div>
 
             <div class="pt-3 border-t border-amber-500/15 flex items-center justify-between gap-2 mt-2">
-                <button onclick="openParticipantEditorModal('${p.id}')" class="flex-1 bg-[#0b090d] hover:bg-amber-500/20 border border-amber-500/20 text-amber-300 text-[10px] font-bold uppercase py-1.5 rounded-lg transition">
+                <button onclick="openParticipantEditorModal('${p.id}')" class="flex-1 bg-[#102c1f] hover:bg-amber-500/20 border border-amber-500/20 text-amber-300 text-[10px] font-bold uppercase py-1.5 rounded-lg transition">
                     ✎ Изменить
                 </button>
                 <button onclick="deleteAdminParticipant('${p.id}')" class="px-2.5 py-1.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-300 text-[10px] font-bold rounded-lg transition">
@@ -1023,7 +1023,7 @@ function calculateAndRenderPublicPoints() {
                 const roleIcon = v.userRole === 'artist' ? '⭐' : (v.isNational ? '🌍' : '👤');
                 const roleBadge = v.userRole === 'artist' ? '⭐ ' : (v.isNational ? '🌍 ' : '');
                 return `
-                    <button onclick="inspectVote('${v.id}')" class="bg-[#161016] hover:bg-amber-500/20 border border-amber-500/20 text-slate-200 text-[11px] font-medium px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="inspectVote('${v.id}')" class="bg-[#143627] hover:bg-amber-500/20 border border-amber-500/20 text-slate-200 text-[11px] font-medium px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
                         <span>${roleIcon}</span>
                         <span class="truncate max-w-[120px] font-bold">${roleBadge}${escapeHtml(v.voterName || 'Зритель')}</span>
                         <span class="text-[10px] font-mono text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-lg">(${totalGiven})</span>
@@ -1079,7 +1079,7 @@ function calculateAndRenderPublicPoints() {
                         const pNumber = p ? (p.number !== undefined ? p.number : '') : '';
                         const numVal = pNumber !== '' ? `#${pNumber}` : allocKey;
                         const label = p ? (p.name || numVal) : numVal;
-                        return `<span class="inline-flex items-center gap-1 bg-[#161016] border border-amber-500/20 px-2 py-0.5 rounded-lg text-[11px] font-mono"><span class="text-xs">${flag}</span><span class="font-bold text-slate-200">${label}:</span> <span class="text-amber-400 font-bold">${num}</span></span>`;
+                        return `<span class="inline-flex items-center gap-1 bg-[#143627] border border-amber-500/20 px-2 py-0.5 rounded-lg text-[11px] font-mono"><span class="text-xs">${flag}</span><span class="font-bold text-slate-200">${label}:</span> <span class="text-amber-400 font-bold">${num}</span></span>`;
                     }).join(' ');
 
                 return `
@@ -1200,7 +1200,7 @@ function renderAdminNews() {
     }
 
     container.innerHTML = list.map(n => `
-        <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-5 rounded-3xl backdrop-blur-xl flex flex-col justify-between shadow-lg">
+        <div class="bg-[#3b0e17]/90 border border-amber-500/20 p-5 rounded-3xl backdrop-blur-xl flex flex-col justify-between shadow-lg">
             <div>
                 <div class="flex items-center justify-between text-[10px] font-mono text-amber-400 mb-2">
                     <span class="px-2 py-0.5 bg-amber-500/10 rounded-full border border-amber-500/20">${n.category || n.tag || 'Новость'}</span>
@@ -1215,7 +1215,7 @@ function renderAdminNews() {
             </div>
 
             <div class="pt-4 mt-4 border-t border-amber-500/15 flex items-center justify-between gap-3">
-                <button onclick="openNewsEditorModal('${n.id}')" class="flex-1 bg-[#161016] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase py-2.5 rounded-xl transition text-center">
+                <button onclick="openNewsEditorModal('${n.id}')" class="flex-1 bg-[#143627] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase py-2.5 rounded-xl transition text-center">
                     Редактировать
                 </button>
                 <button onclick="deleteAdminNews('${n.id}')" class="px-4 py-2.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold text-xs uppercase rounded-xl transition">
@@ -1462,7 +1462,7 @@ function renderContestModalParticipants() {
 
     if (currentEditingContestParticipants.length === 0) {
         container.innerHTML = `
-            <div class="text-center py-5 text-xs text-slate-400 border border-dashed border-amber-500/20 rounded-xl bg-[#0b090d]/50">
+            <div class="text-center py-5 text-xs text-slate-400 border border-dashed border-amber-500/20 rounded-xl bg-[#102c1f]/50">
                 В этом сезоне пока нет добавленных участников.<br>
                 Нажмите <strong class="text-amber-400">«+ Добавить страну»</strong> или <strong class="text-amber-400">«📥 Импорт из финалистов»</strong>.
             </div>
@@ -1475,7 +1475,7 @@ function renderContestModalParticipants() {
         const hasPerfVid = Boolean(p.performanceVideo && p.performanceVideo.trim());
 
         return `
-        <div class="bg-[#0b090d] border border-amber-500/20 hover:border-amber-500/40 p-4 rounded-2xl flex flex-col gap-3 transition shadow-sm">
+        <div class="bg-[#102c1f] border border-amber-500/20 hover:border-amber-500/40 p-4 rounded-2xl flex flex-col gap-3 transition shadow-sm">
             <div class="flex items-center justify-between gap-2 border-b border-amber-500/10 pb-2">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-mono font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">#${idx + 1}</span>
@@ -1483,8 +1483,8 @@ function renderContestModalParticipants() {
                     ${p.artist ? `<span class="text-xs text-amber-300 font-medium">(${p.artist})</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="moveContestParticipantUp(${idx})" title="Переместить выше" class="text-[10px] px-2 py-0.5 bg-[#161016] hover:bg-amber-500/20 text-slate-300 rounded border border-amber-500/20 ${idx === 0 ? 'opacity-30 cursor-not-allowed' : ''}" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                    <button type="button" onclick="moveContestParticipantDown(${idx})" title="Переместить ниже" class="text-[10px] px-2 py-0.5 bg-[#161016] hover:bg-amber-500/20 text-slate-300 rounded border border-amber-500/20 ${idx === currentEditingContestParticipants.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}" ${idx === currentEditingContestParticipants.length - 1 ? 'disabled' : ''}>▼</button>
+                    <button type="button" onclick="moveContestParticipantUp(${idx})" title="Переместить выше" class="text-[10px] px-2 py-0.5 bg-[#143627] hover:bg-amber-500/20 text-slate-300 rounded border border-amber-500/20 ${idx === 0 ? 'opacity-30 cursor-not-allowed' : ''}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                    <button type="button" onclick="moveContestParticipantDown(${idx})" title="Переместить ниже" class="text-[10px] px-2 py-0.5 bg-[#143627] hover:bg-amber-500/20 text-slate-300 rounded border border-amber-500/20 ${idx === currentEditingContestParticipants.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}" ${idx === currentEditingContestParticipants.length - 1 ? 'disabled' : ''}>▼</button>
                     <button type="button" onclick="removeParticipantFromCurrentContest(${idx})" class="text-[10px] px-2.5 py-0.5 bg-rose-950/60 hover:bg-rose-900 text-rose-300 font-bold rounded border border-rose-500/30 transition">✕ Удалить</button>
                 </div>
             </div>
@@ -1492,30 +1492,30 @@ function renderContestModalParticipants() {
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Флаг</label>
-                    <input type="text" value="${p.flag || '🏳️'}" oninput="updateContestParticipantField(${idx}, 'flag', this.value)" class="w-full bg-[#161016] border border-amber-500/25 px-2 py-1.5 text-xs text-white rounded-lg text-center" />
+                    <input type="text" value="${p.flag || '🏳️'}" oninput="updateContestParticipantField(${idx}, 'flag', this.value)" class="w-full bg-[#143627] border border-amber-500/25 px-2 py-1.5 text-xs text-white rounded-lg text-center" />
                 </div>
                 <div class="sm:col-span-2">
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Страна</label>
-                    <input type="text" value="${p.country || ''}" placeholder="Страна" oninput="updateContestParticipantField(${idx}, 'country', this.value)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
+                    <input type="text" value="${p.country || ''}" placeholder="Страна" oninput="updateContestParticipantField(${idx}, 'country', this.value)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
                 </div>
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Место / Ранг</label>
-                    <input type="number" value="${p.rank !== undefined && p.rank !== null ? p.rank : ''}" placeholder="1" oninput="updateContestParticipantField(${idx}, 'rank', this.value ? parseInt(this.value, 10) : null)" class="w-full bg-[#161016] border border-amber-500/25 px-2 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
+                    <input type="number" value="${p.rank !== undefined && p.rank !== null ? p.rank : ''}" placeholder="1" oninput="updateContestParticipantField(${idx}, 'rank', this.value ? parseInt(this.value, 10) : null)" class="w-full bg-[#143627] border border-amber-500/25 px-2 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Исполнитель</label>
-                    <input type="text" value="${p.artist || ''}" placeholder="Имя исполнителя" oninput="updateContestParticipantField(${idx}, 'artist', this.value)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
+                    <input type="text" value="${p.artist || ''}" placeholder="Имя исполнителя" oninput="updateContestParticipantField(${idx}, 'artist', this.value)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
                 </div>
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Песня</label>
-                    <input type="text" value="${p.song || ''}" placeholder="Название песни" oninput="updateContestParticipantField(${idx}, 'song', this.value)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
+                    <input type="text" value="${p.song || ''}" placeholder="Название песни" oninput="updateContestParticipantField(${idx}, 'song', this.value)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg" />
                 </div>
                 <div>
                     <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Баллы (Public Pts)</label>
-                    <input type="number" value="${p.points !== undefined && p.points !== null ? p.points : ''}" placeholder="0" oninput="updateContestParticipantField(${idx}, 'points', this.value ? parseInt(this.value, 10) : null)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
+                    <input type="number" value="${p.points !== undefined && p.points !== null ? p.points : ''}" placeholder="0" oninput="updateContestParticipantField(${idx}, 'points', this.value ? parseInt(this.value, 10) : null)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg font-mono text-center" />
                 </div>
             </div>
 
@@ -1523,14 +1523,14 @@ function renderContestModalParticipants() {
                  отсюда статистика и история карьеры подтягивают это выступление. -->
             <div>
                 <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Артист (профиль в разделе «Артисты»)</label>
-                <select onchange="updateContestParticipantField(${idx}, 'artistId', this.value || undefined)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg">
+                <select onchange="updateContestParticipantField(${idx}, 'artistId', this.value || undefined)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1.5 text-xs text-white rounded-lg">
                     <option value="">— не привязано —</option>
                     ${(appState.artistProfiles || []).map(a => `<option value="${a.id}" ${p.artistId === a.id ? 'selected' : ''}>${escapeHtml(a.name || a.id)}</option>`).join('')}
                 </select>
             </div>
 
             <!-- ВИДЕО-ОТКРЫТКА АРТИСТА (POSTCARD VIDEO) -->
-            <div class="bg-[#161016] border border-amber-500/20 p-2.5 rounded-xl">
+            <div class="bg-[#143627] border border-amber-500/20 p-2.5 rounded-xl">
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
                         <span>🎬</span> Видео-открытка артиста (Postcard Video Player)
@@ -1544,11 +1544,11 @@ function renderContestModalParticipants() {
                         ` : ''}
                     </div>
                 </div>
-                <input type="text" value="${p.postcardVideo || ''}" placeholder="Ссылка на плеер открытки: https://rutube.ru/play/embed/... или YouTube / VK" oninput="updateContestParticipantField(${idx}, 'postcardVideo', this.value)" class="w-full bg-[#0b090d] border border-amber-500/25 px-3 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400 font-mono" />
+                <input type="text" value="${p.postcardVideo || ''}" placeholder="Ссылка на плеер открытки: https://rutube.ru/play/embed/... или YouTube / VK" oninput="updateContestParticipantField(${idx}, 'postcardVideo', this.value)" class="w-full bg-[#102c1f] border border-amber-500/25 px-3 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400 font-mono" />
             </div>
 
             <!-- ВИДЕО ПОЛНОГО ВЫСТУПЛЕНИЯ (PERFORMANCE VIDEO) -->
-            <div class="bg-[#161016] border border-amber-500/20 p-2.5 rounded-xl">
+            <div class="bg-[#143627] border border-amber-500/20 p-2.5 rounded-xl">
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1">
                         <span>🎤</span> Видео полного выступления (Full Performance Video Player)
@@ -1562,12 +1562,12 @@ function renderContestModalParticipants() {
                         ` : ''}
                     </div>
                 </div>
-                <input type="text" value="${p.performanceVideo || ''}" placeholder="Ссылка на плеер выступления: https://rutube.ru/play/embed/... или YouTube / VK" oninput="updateContestParticipantField(${idx}, 'performanceVideo', this.value)" class="w-full bg-[#0b090d] border border-amber-500/25 px-3 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400 font-mono" />
+                <input type="text" value="${p.performanceVideo || ''}" placeholder="Ссылка на плеер выступления: https://rutube.ru/play/embed/... или YouTube / VK" oninput="updateContestParticipantField(${idx}, 'performanceVideo', this.value)" class="w-full bg-[#102c1f] border border-amber-500/25 px-3 py-1.5 text-xs text-white rounded-lg focus:outline-none focus:border-amber-400 font-mono" />
             </div>
 
             <div>
                 <label class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Описание открытки (текст, опционально)</label>
-                <input type="text" value="${p.postcard || ''}" placeholder="Тематика открытки: Дворец Шёнбрунн и симфония огней" oninput="updateContestParticipantField(${idx}, 'postcard', this.value)" class="w-full bg-[#161016] border border-amber-500/25 px-2.5 py-1 text-[11px] text-slate-300 rounded-lg" />
+                <input type="text" value="${p.postcard || ''}" placeholder="Тематика открытки: Дворец Шёнбрунн и симфония огней" oninput="updateContestParticipantField(${idx}, 'postcard', this.value)" class="w-full bg-[#143627] border border-amber-500/25 px-2.5 py-1 text-[11px] text-slate-300 rounded-lg" />
             </div>
         </div>
     `}).join('');
@@ -1657,7 +1657,7 @@ function renderAdminContests() {
     container.innerHTML = list.map(c => {
         const participantCount = (c.countries || c.participants || []).length;
         return `
-        <div class="bg-[#0e0b0f]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col justify-between shadow-lg">
+        <div class="bg-[#3b0e17]/90 border border-amber-500/20 p-6 rounded-3xl backdrop-blur-xl flex flex-col justify-between shadow-lg">
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-mono font-bold text-amber-400">${c.date || '2026'}</span>
@@ -1681,7 +1681,7 @@ function renderAdminContests() {
             </div>
 
             <div class="pt-4 mt-4 border-t border-amber-500/15 flex items-center justify-between gap-3">
-                <button onclick="openContestEditorModal('${c.id}')" class="flex-1 bg-[#161016] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase py-2.5 rounded-xl transition text-center">
+                <button onclick="openContestEditorModal('${c.id}')" class="flex-1 bg-[#143627] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase py-2.5 rounded-xl transition text-center">
                     Редактировать
                 </button>
                 <button onclick="deleteAdminContest('${c.id}')" class="px-4 py-2.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold text-xs uppercase rounded-xl transition">
@@ -2350,7 +2350,7 @@ window.setAdminCalendarFilter = function(filter) {
                 holiday: 'text-rose-400 border-rose-500/20',
                 all: 'text-slate-300 border-amber-500/20'
             };
-            btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#161016] ${colors[f] || 'text-slate-300'} hover:bg-amber-500/10 border transition`;
+            btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#143627] ${colors[f] || 'text-slate-300'} hover:bg-amber-500/10 border transition`;
         }
     });
     window.renderAdminCalendarGrid();
@@ -2486,7 +2486,7 @@ window.renderAdminCalendarGrid = function() {
         const isSelected = (dateStr === adminSelectedDate);
         const isToday = (dateStr === todayStr);
 
-        let cellClass = 'bg-[#161016]/80 border-amber-500/15 hover:border-amber-400/60 hover:bg-[#200a11]';
+        let cellClass = 'bg-[#143627]/80 border-amber-500/15 hover:border-amber-400/60 hover:bg-[#200a11]';
         if (isSelected) {
             cellClass = 'bg-amber-500/20 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.35)] ring-2 ring-amber-400/80';
         } else if (dayEvents.length > 0) {
@@ -2585,7 +2585,7 @@ window.renderAdminSelectedDateCard = function() {
                     <span>${adminQuickFormOpen ? '✕' : '＋'}</span>
                     <span>${adminQuickFormOpen ? 'Скрыть форму' : 'Добавить заметку'}</span>
                 </button>
-                <button type="button" onclick="openCalendarEditorModal(null, '${selectedDate}')" class="px-3.5 py-2 bg-[#0b090d] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5" title="Добавить фото, видео и настроить Web Push">
+                <button type="button" onclick="openCalendarEditorModal(null, '${selectedDate}')" class="px-3.5 py-2 bg-[#102c1f] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5" title="Добавить фото, видео и настроить Web Push">
                     <span>🎨</span>
                     <span class="hidden sm:inline">Расширенный редактор</span>
                 </button>
@@ -2594,7 +2594,7 @@ window.renderAdminSelectedDateCard = function() {
 
         <!-- Форма быстрого добавления заметки на выбранную дату -->
         ${(adminQuickFormOpen || dayNotes.length === 0) ? `
-            <div class="bg-[#120d14] border border-amber-500/40 p-4 sm:p-5 rounded-2xl flex flex-col gap-3.5 shadow-inner animate-fade-in">
+            <div class="bg-[#4a121d] border border-amber-500/40 p-4 sm:p-5 rounded-2xl flex flex-col gap-3.5 shadow-inner animate-fade-in">
                 <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <span class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                         <span>✍️</span>
@@ -2610,11 +2610,11 @@ window.renderAdminSelectedDateCard = function() {
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">Заголовок заметки / события *</label>
-                            <input type="text" id="admin-quick-note-title" required placeholder="Например: Старт голосования полуфинала" class="w-full bg-[#0b090d] border border-amber-500/25 px-3.5 py-2 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400" />
+                            <input type="text" id="admin-quick-note-title" required placeholder="Например: Старт голосования полуфинала" class="w-full bg-[#102c1f] border border-amber-500/25 px-3.5 py-2 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400" />
                         </div>
                         <div>
                             <label class="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">Вид события *</label>
-                            <select id="admin-quick-note-type" required class="w-full bg-[#0b090d] border border-amber-500/25 px-3 py-2 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400">
+                            <select id="admin-quick-note-type" required class="w-full bg-[#102c1f] border border-amber-500/25 px-3 py-2 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400">
                                 <option value="announcement">📢 Анонс</option>
                                 <option value="contest">🏆 Конкурс / Шоу</option>
                                 <option value="event">🎪 Ивент / Встреча</option>
@@ -2625,7 +2625,7 @@ window.renderAdminSelectedDateCard = function() {
 
                     <div>
                         <label class="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">Текст заметки / Подробности события *</label>
-                        <textarea id="admin-quick-note-text" rows="2" required placeholder="Напишите текст заметки, который увидят пользователи..." class="w-full bg-[#0b090d] border border-amber-500/25 p-3 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
+                        <textarea id="admin-quick-note-text" rows="2" required placeholder="Напишите текст заметки, который увидят пользователи..." class="w-full bg-[#102c1f] border border-amber-500/25 p-3 text-xs text-white rounded-xl focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
                     </div>
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -2636,7 +2636,7 @@ window.renderAdminSelectedDateCard = function() {
 
                         <div class="flex items-center gap-2">
                             ${dayNotes.length > 0 ? `
-                                <button type="button" onclick="toggleAdminQuickNoteForm(false)" class="px-3 py-2 bg-[#161016] text-slate-400 hover:text-white text-xs font-bold uppercase rounded-xl border border-white/10 transition">
+                                <button type="button" onclick="toggleAdminQuickNoteForm(false)" class="px-3 py-2 bg-[#143627] text-slate-400 hover:text-white text-xs font-bold uppercase rounded-xl border border-white/10 transition">
                                     Отмена
                                 </button>
                             ` : ''}
@@ -2662,7 +2662,7 @@ window.renderAdminSelectedDateCard = function() {
                         const hasPhoto = Boolean(note.photoUrl);
                         const hasVideo = Boolean(note.videoUrl);
                         return `
-                            <div class="bg-[#120d14] border ${typeCfg.badgeBorder} p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-amber-400/50 transition shadow">
+                            <div class="bg-[#4a121d] border ${typeCfg.badgeBorder} p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-amber-400/50 transition shadow">
                                 <div class="flex items-start gap-3 flex-1 min-w-0">
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${typeCfg.colorClass}">
                                         <span class="text-base">${typeCfg.icon}</span>
@@ -2685,7 +2685,7 @@ window.renderAdminSelectedDateCard = function() {
                                 </div>
 
                                 <div class="flex items-center gap-2 self-end md:self-center shrink-0">
-                                    <button type="button" onclick="openCalendarEditorModal('${note.id}')" class="px-3 py-1.5 bg-[#0b090d] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1">
+                                    <button type="button" onclick="openCalendarEditorModal('${note.id}')" class="px-3 py-1.5 bg-[#102c1f] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1">
                                         <span>✏️</span>
                                         <span>Изменить</span>
                                     </button>
@@ -2808,7 +2808,7 @@ window.renderAdminCalendar = function() {
 
     if (filtered.length === 0) {
         listEl.innerHTML = `
-            <div class="p-8 text-center bg-[#161016] border border-dashed border-amber-500/20 rounded-2xl">
+            <div class="p-8 text-center bg-[#143627] border border-dashed border-amber-500/20 rounded-2xl">
                 <span class="text-3xl block mb-2">📅</span>
                 <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">
                     ${searchTerm ? 'Ничего не найдено по вашему запросу' : 'События в календаре еще не добавлены'}
@@ -2837,7 +2837,7 @@ window.renderAdminCalendar = function() {
         } catch (e) {}
 
         return `
-            <div class="bg-[#161016] border ${typeCfg.badgeBorder} p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition hover:border-amber-400/50">
+            <div class="bg-[#143627] border ${typeCfg.badgeBorder} p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition hover:border-amber-400/50">
                 <div class="flex items-start gap-3.5 flex-1 min-w-0">
                     <div class="w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 border ${typeCfg.colorClass}">
                         <span class="text-lg">${typeCfg.icon}</span>
@@ -2866,7 +2866,7 @@ window.renderAdminCalendar = function() {
                 </div>
 
                 <div class="flex items-center gap-2 self-end md:self-center shrink-0">
-                    <button type="button" onclick="openCalendarEditorModal('${note.id}')" class="px-3.5 py-2 bg-[#0b090d] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5">
+                    <button type="button" onclick="openCalendarEditorModal('${note.id}')" class="px-3.5 py-2 bg-[#102c1f] hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs uppercase rounded-xl transition flex items-center gap-1.5">
                         <span>✏️</span>
                         <span>Изменить</span>
                     </button>
@@ -3171,7 +3171,7 @@ window.loadAdminSessions = async function() {
 
         if (sessions.length === 0) {
             listEl.innerHTML = `
-                <div class="p-8 text-center bg-[#161016] border border-amber-500/20 rounded-2xl">
+                <div class="p-8 text-center bg-[#143627] border border-amber-500/20 rounded-2xl">
                     <p class="text-xs text-slate-400">Нет активных записей в реестре сессий.</p>
                 </div>
             `;
@@ -3185,7 +3185,7 @@ window.loadAdminSessions = async function() {
             const userIdentifier = session.email || session.username || 'Администратор';
             const escapedIdentifier = userIdentifier.replace(/'/g, "\\'");
 
-            let borderClass = 'border-amber-500/15 bg-[#120d14]';
+            let borderClass = 'border-amber-500/15 bg-[#4a121d]';
             if (isRevoked) {
                 borderClass = 'border-rose-500/20 bg-[#0a0205] opacity-60';
             } else if (isCurrent) {
@@ -3218,7 +3218,7 @@ window.loadAdminSessions = async function() {
             return `
                 <div class="border ${borderClass} p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition">
                     <div class="flex items-start gap-3.5">
-                        <div class="w-10 h-10 rounded-xl ${isRevoked ? 'bg-rose-950/40 border border-rose-500/20 text-rose-400' : isCurrent ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300' : 'bg-[#161016] border border-amber-500/20 text-slate-300'} flex items-center justify-center text-lg shrink-0 mt-0.5">
+                        <div class="w-10 h-10 rounded-xl ${isRevoked ? 'bg-rose-950/40 border border-rose-500/20 text-rose-400' : isCurrent ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300' : 'bg-[#143627] border border-amber-500/20 text-slate-300'} flex items-center justify-center text-lg shrink-0 mt-0.5">
                             ${session.userAgent && (session.userAgent.includes('Mobile') || session.userAgent.includes('iPhone') || session.userAgent.includes('Android')) ? '📱' : '💻'}
                         </div>
                         <div class="flex flex-col gap-1.5">

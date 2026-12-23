@@ -1,25 +1,25 @@
 /* =====================================================================
-   Экраны ожидания, поиск и спонсор HBU — Winter 2027 Gala Theme
-   Палитра: бархатный обсидиан, рубиновый шёлк, хвойный изумруд, шампань.
+   Экраны ожидания, поиск и спонсор HBU — Winter 2027 Radiant Gala Theme
+   Яркие бархатные поверхности, мягкое свечение, без белых обводок.
    ===================================================================== */
 
 :root {
-    --hbu-ld-bg: #07080a;
-    --hbu-ld-card: rgba(14, 11, 15, 0.92);
-    --hbu-ld-gold: #d8965d;
-    --hbu-ld-gold-2: #f5cb99;
-    --hbu-ld-gold-3: #b97442;
-    --hbu-ld-crimson: #c81e4e;
-    --hbu-ld-pine: #1a6b4f;
-    --hbu-ld-text: #fce3c2;
-    --hbu-ld-muted: rgba(252, 227, 194, 0.66);
+    --hbu-ld-bg: #24080d;
+    --hbu-ld-card: rgba(59, 14, 23, 0.86);
+    --hbu-ld-gold: #e8a25e;
+    --hbu-ld-gold-2: #ffd39e;
+    --hbu-ld-gold-3: #cc8242;
+    --hbu-ld-crimson: #c41835;
+    --hbu-ld-pine: #187547;
+    --hbu-ld-text: #fff0d8;
+    --hbu-ld-muted: rgba(255, 232, 200, 0.76);
 }
 
 /* ---------- Общие кусочки ---------- */
 .hbu-ld-heart {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 4px 18px rgba(232, 177, 120, 0.48));
+    filter: drop-shadow(0 4px 20px rgba(255, 204, 146, 0.62));
     animation: hbuLdBeat 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
     transform-origin: 50% 55%;
 }
@@ -46,7 +46,7 @@
     width: 180px;
     height: 3px;
     border-radius: 99px;
-    background: rgba(245, 203, 153, 0.14);
+    background: rgba(255, 211, 158, 0.18);
     overflow: hidden;
 }
 .hbu-ld-bar::after {
@@ -69,7 +69,7 @@
     width: 6px;
     border-radius: 3px;
     background: linear-gradient(to top, var(--hbu-ld-crimson), var(--hbu-ld-gold-2));
-    box-shadow: 0 0 10px rgba(232, 177, 120, .3);
+    box-shadow: 0 0 12px rgba(255, 204, 146, .42);
     animation: hbuLdEq 1s ease-in-out infinite;
     transition: transform .15s ease;
 }
@@ -122,7 +122,7 @@
     font-size: 10px;
     letter-spacing: .14em;
     text-transform: uppercase;
-    color: rgba(252, 227, 194, 0.42);
+    color: rgba(255, 232, 200, 0.56);
 }
 
 /* ---------- 1. Стартовый экран ---------- */
@@ -137,9 +137,9 @@
     gap: 18px;
     padding: 24px;
     background:
-        radial-gradient(58% 45% at 24% 28%, rgba(200, 30, 78, 0.22), transparent 68%),
-        radial-gradient(55% 45% at 80% 72%, rgba(21, 92, 67, 0.24), transparent 68%),
-        radial-gradient(45% 35% at 50% 45%, rgba(245, 203, 153, 0.12), transparent 70%),
+        radial-gradient(58% 45% at 24% 28%, rgba(198, 20, 46, 0.44), transparent 68%),
+        radial-gradient(55% 45% at 80% 72%, rgba(18, 118, 68, 0.46), transparent 68%),
+        radial-gradient(45% 35% at 50% 45%, rgba(255, 211, 158, 0.18), transparent 70%),
         var(--hbu-ld-bg);
     color: var(--hbu-ld-text);
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
@@ -166,14 +166,14 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0 42%, rgba(200, 30, 78, .85) 62%, rgba(252, 227, 194, .95) 78%, rgba(31, 122, 90, .85) 92%, transparent 100%);
+    background: conic-gradient(from 0deg, transparent 0 42%, rgba(198, 22, 48, .95) 62%, rgba(255, 232, 200, .98) 78%, rgba(24, 126, 74, .95) 92%, transparent 100%);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
     animation: hbuLdSpin 1.5s linear infinite;
 }
 .hbu-boot-ring.r2 {
     inset: 14px;
-    opacity: .6;
+    opacity: .68;
     animation-duration: 2.4s;
     animation-direction: reverse;
 }
@@ -192,11 +192,11 @@
     width: 5px; height: 5px;
     border-radius: 50%;
     background: var(--hbu-ld-gold-2);
-    box-shadow: 0 0 10px var(--hbu-ld-gold-2);
+    box-shadow: 0 0 12px var(--hbu-ld-gold-2);
 }
 .hbu-boot-orbit i:nth-child(1) { top: 0; left: 50%; }
-.hbu-boot-orbit i:nth-child(2) { bottom: 12%; left: 6%; background: #eb557d; opacity: .8; }
-.hbu-boot-orbit i:nth-child(3) { bottom: 12%; right: 6%; background: #34a37b; opacity: .8; }
+.hbu-boot-orbit i:nth-child(2) { bottom: 12%; left: 6%; background: #e0314b; opacity: .92; }
+.hbu-boot-orbit i:nth-child(3) { bottom: 12%; right: 6%; background: #2fa66b; opacity: .92; }
 
 .hbu-boot-title {
     font-family: 'Playfair Display', Georgia, serif;
@@ -204,7 +204,7 @@
     font-size: 28px;
     font-weight: 700;
     letter-spacing: .04em;
-    background: linear-gradient(95deg, #d8965d, #fff4e2, #f5cb99, #fff4e2, #d8965d);
+    background: linear-gradient(95deg, #f5bb7c, #ffffff, #ffd39e, #ffffff, #f5bb7c);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -212,7 +212,7 @@
     animation: hbuLdShimmer 2.8s linear infinite;
 }
 @keyframes hbuLdShimmer { to { background-position: -220% 0; } }
-.hbu-boot-sub { font-size: 9px; font-weight: 600; letter-spacing: .34em; color: rgba(252, 227, 194, .65); text-transform: uppercase; margin-top: -10px; }
+.hbu-boot-sub { font-size: 9px; font-weight: 600; letter-spacing: .34em; color: rgba(255, 232, 200, .75); text-transform: uppercase; margin-top: -10px; }
 
 .hbu-boot-float {
     position: absolute;
@@ -224,14 +224,14 @@
 }
 @keyframes hbuLdRise {
     0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-    10% { opacity: .55; }
-    90% { opacity: .35; }
+    10% { opacity: .68; }
+    90% { opacity: .42; }
     100% { transform: translateY(-110vh) rotate(160deg); opacity: 0; }
 }
 
 .hbu-boot-slow {
     font-size: 11px;
-    color: rgba(252, 227, 194, .55);
+    color: rgba(255, 232, 200, .68);
     max-width: 280px;
     opacity: 0;
     transition: opacity .5s ease;
@@ -241,8 +241,8 @@
     margin-top: 8px;
     padding: 7px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(245, 203, 153, .35);
-    background: rgba(245, 203, 153, .08);
+    border: 0;
+    background: rgba(255, 211, 158, .18);
     color: var(--hbu-ld-text);
     font-size: 11px;
     font-weight: 700;
@@ -268,11 +268,12 @@
     gap: 12px;
     padding: 34px 20px;
     border-radius: 24px;
-    border: 1px solid rgba(245, 203, 153, .2);
+    border: 0;
     background:
-        radial-gradient(60% 90% at 15% 0%, rgba(200, 30, 78, .15), transparent 70%),
-        radial-gradient(60% 90% at 85% 100%, rgba(21, 92, 67, .18), transparent 70%),
+        radial-gradient(60% 90% at 15% 0%, rgba(198, 22, 48, .36), transparent 70%),
+        radial-gradient(60% 90% at 85% 100%, rgba(18, 118, 68, .38), transparent 70%),
         var(--hbu-ld-card);
+    box-shadow: 0 20px 48px -18px rgba(12, 3, 6, 0.58);
     text-align: center;
     overflow: hidden;
 }
@@ -281,7 +282,7 @@
     font-style: italic;
     font-size: 18px;
     font-weight: 700;
-    color: #fff6e9;
+    color: #fffaf3;
 }
 .hbu-view-loader-heart { width: 40px; height: 40px; cursor: pointer; }
 
@@ -295,21 +296,21 @@
     gap: 12px;
     padding: 22px;
     border-radius: 24px;
-    border: 1px solid rgba(245, 203, 153, .12);
-    background: rgba(14, 11, 15, .78);
+    border: 0;
+    background: rgba(59, 14, 23, .72);
 }
 .hbu-skel {
     position: relative;
     overflow: hidden;
     border-radius: 10px;
-    background: rgba(245, 203, 153, .06);
+    background: rgba(255, 211, 158, .10);
 }
 .hbu-skel::after {
     content: '';
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(252, 227, 194, .12), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 232, 200, .18), transparent);
     animation: hbuLdSkel 1.5s ease-in-out infinite;
 }
 @keyframes hbuLdSkel { to { transform: translateX(100%); } }
@@ -327,9 +328,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(7, 8, 10, .62);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: rgba(24, 6, 10, .60);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     opacity: 0;
     visibility: hidden;
     transition: opacity .25s ease, visibility .25s ease;
@@ -343,9 +344,9 @@
     padding: 24px 30px;
     min-width: 220px;
     border-radius: 24px;
-    border: 1px solid rgba(245, 203, 153, .28);
+    border: 0;
     background: var(--hbu-ld-card);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, .75), 0 0 40px rgba(200, 30, 78, .14);
+    box-shadow: 0 24px 64px rgba(12, 3, 6, .68), 0 0 42px rgba(196, 22, 48, .28);
     font-family: 'Manrope', system-ui, sans-serif;
     transform: scale(.94);
     transition: transform .25s cubic-bezier(.2, .9, .3, 1.2);
@@ -369,7 +370,7 @@
 }
 
 /* =====================================================================
-   Поиск на главной
+   Поиск на главной (без белой обводки)
    ===================================================================== */
 .hbu-search {
     position: relative;
@@ -382,17 +383,16 @@
     gap: 12px;
     padding: 5px 8px 5px 18px;
     border-radius: 18px;
-    border: 1px solid rgba(245, 203, 153, .22);
-    background: rgba(14, 11, 16, .84);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
-    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    border: 0;
+    background: rgba(16, 52, 36, 0.80);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 14px 36px rgba(10, 4, 8, .44);
+    transition: box-shadow .2s ease, background .2s ease;
 }
 .hbu-search-box:focus-within {
-    border-color: rgba(245, 203, 153, .6);
-    background: rgba(18, 12, 18, .94);
-    box-shadow: 0 12px 42px rgba(0, 0, 0, .55), 0 0 0 3px rgba(200, 30, 78, .16), 0 0 28px rgba(245, 203, 153, .14);
+    background: rgba(74, 16, 26, 0.88);
+    box-shadow: 0 16px 44px rgba(12, 3, 6, .52), 0 0 34px rgba(196, 22, 48, .34);
 }
 .hbu-search-icon { width: 18px; height: 18px; color: var(--hbu-ld-gold-2); flex-shrink: 0; }
 .hbu-search-input {
@@ -402,7 +402,7 @@
     border: 0;
     outline: none;
     background: transparent;
-    color: #fff6e9;
+    color: #fffaf3;
     font-size: 14px;
     font-weight: 500;
     -webkit-user-select: text;
@@ -410,14 +410,14 @@
     box-shadow: none !important;
 }
 .hbu-search-input:focus { border: 0 !important; outline: none !important; box-shadow: none !important; }
-.hbu-search-input::placeholder { color: rgba(212, 201, 193, .55); }
+.hbu-search-input::placeholder { color: rgba(242, 224, 212, .62); }
 .hbu-search-input::-webkit-search-cancel-button { display: none; }
 .hbu-search-clear {
     width: 34px; height: 34px;
     flex-shrink: 0;
     border-radius: 11px;
     border: 0;
-    background: rgba(245, 203, 153, .1);
+    background: rgba(255, 211, 158, .16);
     color: var(--hbu-ld-text);
     font-size: 13px;
     cursor: pointer;
@@ -428,10 +428,11 @@
     flex-shrink: 0;
     padding: 4px 8px;
     border-radius: 8px;
-    border: 1px solid rgba(245, 203, 153, .22);
+    border: 0;
+    background: rgba(255, 211, 158, .12);
     font-size: 10px;
     font-weight: 700;
-    color: rgba(252, 227, 194, .55);
+    color: rgba(255, 232, 200, .72);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 .hbu-search.has-query .hbu-search-kbd { display: none; }
@@ -442,7 +443,7 @@
     padding: 2px 0;
     border: 0;
     background: transparent;
-    color: rgba(252, 227, 194, .72);
+    color: rgba(255, 236, 210, .82);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -453,12 +454,12 @@
     content: "";
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(200, 30, 78, .7), rgba(245, 203, 153, .85));
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(204, 24, 52, .9), rgba(255, 214, 162, .9), rgba(24, 134, 78, .9));
     transform: scaleX(0);
     transition: transform .18s ease;
 }
-.hbu-search-chip:hover { color: #fff6e9; }
+.hbu-search-chip:hover { color: #ffffff; }
 .hbu-search-chip:hover::after { transform: scaleX(1); }
 
 .hbu-search-results {
@@ -469,11 +470,11 @@
     overflow-y: auto;
     padding: 8px;
     border-radius: 20px;
-    border: 1px solid rgba(245, 203, 153, .26);
-    background: rgba(14, 11, 15, .97);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .82);
+    border: 0;
+    background: rgba(54, 12, 20, .96);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 70px rgba(12, 3, 6, .76);
     display: none;
     animation: hbuLdFade .2s ease both;
 }
@@ -484,7 +485,7 @@
     font-weight: 800;
     letter-spacing: .16em;
     text-transform: uppercase;
-    color: rgba(245, 203, 153, .75);
+    color: rgba(255, 214, 162, .85);
 }
 .hbu-search-item {
     width: 100%;
@@ -496,17 +497,17 @@
     border-radius: 14px;
     background: transparent;
     text-align: left;
-    color: #e8e2dc;
+    color: #fff6ee;
     cursor: pointer;
     transition: background .12s ease;
 }
-.hbu-search-item:hover, .hbu-search-item.is-active { background: rgba(200, 30, 78, .14); }
+.hbu-search-item:hover, .hbu-search-item.is-active { background: rgba(20, 108, 62, .34); }
 .hbu-search-thumb {
     width: 40px; height: 40px;
     flex-shrink: 0;
     border-radius: 12px;
-    border: 1px solid rgba(245, 203, 153, .22);
-    background: rgba(245, 203, 153, .08) center / cover no-repeat;
+    border: 0;
+    background: rgba(255, 211, 158, .12) center / cover no-repeat;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -514,15 +515,15 @@
 }
 .hbu-search-thumb.round { border-radius: 50%; }
 .hbu-search-text { flex: 1; min-width: 0; }
-.hbu-search-title { font-size: 13px; font-weight: 700; color: #fff6e9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hbu-search-meta { font-size: 11px; color: #a79e98; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hbu-search-item mark { background: rgba(200, 30, 78, .35); color: #fce3c2; border-radius: 3px; padding: 0 2px; }
-.hbu-search-arrow { color: rgba(245, 203, 153, .7); font-size: 13px; flex-shrink: 0; }
-.hbu-search-empty { padding: 26px 16px; text-align: center; color: #a79e98; font-size: 12px; }
+.hbu-search-title { font-size: 13px; font-weight: 700; color: #fffaf3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbu-search-meta { font-size: 11px; color: #cbbcb2; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbu-search-item mark { background: rgba(196, 22, 48, .50); color: #fff2dc; border-radius: 3px; padding: 0 2px; }
+.hbu-search-arrow { color: rgba(255, 214, 162, .8); font-size: 13px; flex-shrink: 0; }
+.hbu-search-empty { padding: 26px 16px; text-align: center; color: #cbbcb2; font-size: 12px; }
 .hbu-search-empty b { display: block; font-size: 26px; margin-bottom: 6px; }
 
 /* =====================================================================
-   Блок спонсора внизу главной — Winter 2027 Velvet & Champagne
+   Блок спонсора внизу главной — Burgundy & Dark Pine Velvet (без обводок)
    ===================================================================== */
 .hbu-sponsor-panel {
     position: relative;
@@ -530,14 +531,15 @@
     grid-template-columns: auto 1fr;
     gap: 36px;
     align-items: center;
-    padding: 32px 40px;
+    padding: 40px 40px 32px;
     border-radius: 26px;
-    border: 1px solid rgba(245, 203, 153, .18);
+    border: 0;
     background:
-        radial-gradient(60% 120% at 0% 50%, rgba(200, 30, 78, .14), transparent 65%),
-        radial-gradient(50% 95% at 100% 0%, rgba(21, 92, 67, .18), transparent 70%),
-        rgba(14, 11, 15, .74);
-    backdrop-filter: blur(12px);
+        radial-gradient(62% 120% at 0% 50%, rgba(196, 22, 48, .42), transparent 65%),
+        radial-gradient(56% 100% at 100% 0%, rgba(18, 118, 68, .46), transparent 70%),
+        linear-gradient(125deg, rgba(64, 12, 22, .84) 0%, rgba(16, 48, 33, .82) 100%);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 22px 54px -18px rgba(12, 3, 6, 0.60);
     overflow: hidden;
 }
 .hbu-sponsor-brand {
@@ -553,8 +555,8 @@
     position: absolute;
     inset: 6px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(245, 203, 153, .14), rgba(200, 30, 78, .06) 55%, transparent 72%);
-    border: 1px dashed rgba(245, 203, 153, .22);
+    background: radial-gradient(circle, rgba(255, 214, 162, .22), rgba(196, 22, 48, .18) 55%, transparent 72%);
+    border: 0;
     animation: hbu-sponsor-spin 42s linear infinite;
 }
 .hbu-sponsor-logo {
@@ -563,13 +565,13 @@
     height: 144px;
     width: auto;
     transition: transform .4s ease, filter .4s ease;
-    filter: drop-shadow(0 6px 20px rgba(245, 203, 153, .22));
+    filter: drop-shadow(0 6px 22px rgba(255, 211, 158, .32));
 }
-.hbu-sponsor-panel:hover .hbu-sponsor-logo { transform: translateY(-4px) rotate(-2deg); filter: drop-shadow(0 10px 26px rgba(245, 203, 153, .36)); }
-.hbu-sponsor-eyebrow { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: rgba(245, 203, 153, .78); }
-.hbu-sponsor-title { margin-top: 8px; font-size: 28px; line-height: 1.15; color: #fff6e9; }
-.hbu-sponsor-title span { color: #f5cb99; font-style: italic; }
-.hbu-sponsor-lead { margin-top: 10px; max-width: 60ch; font-size: 14px; line-height: 1.65; color: #d5cdc6; }
+.hbu-sponsor-panel:hover .hbu-sponsor-logo { transform: translateY(-4px) rotate(-2deg); filter: drop-shadow(0 10px 28px rgba(255, 211, 158, .48)); }
+.hbu-sponsor-eyebrow { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: rgba(255, 218, 170, .88); }
+.hbu-sponsor-title { margin-top: 8px; font-size: 28px; line-height: 1.15; color: #fffaf3; }
+.hbu-sponsor-title span { color: #ffd39e; font-style: italic; }
+.hbu-sponsor-lead { margin-top: 10px; max-width: 60ch; font-size: 14px; line-height: 1.65; color: #efe3db; }
 .hbu-sponsor-perks { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .hbu-sponsor-perks li {
     display: flex;
@@ -577,17 +579,17 @@
     align-items: flex-start;
     padding: 14px 16px;
     border-radius: 16px;
-    background: rgba(255, 246, 233, .03);
-    border: 1px solid rgba(245, 203, 153, .12);
-    transition: background .25s ease, border-color .25s ease;
+    background: rgba(14, 48, 32, .56);
+    border: 0;
+    transition: background .25s ease, transform .25s ease;
 }
-.hbu-sponsor-perks li:hover { background: rgba(200, 30, 78, .08); border-color: rgba(245, 203, 153, .28); }
+.hbu-sponsor-perks li:hover { background: rgba(164, 18, 42, .42); transform: translateY(-1px); }
 .hbu-sponsor-icon { flex-shrink: 0; font-size: 18px; line-height: 1.25; }
-.hbu-sponsor-perks b { display: block; font-size: 13px; color: #fce3c2; }
-.hbu-sponsor-perks div span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: #a79e98; }
+.hbu-sponsor-perks b { display: block; font-size: 13px; color: #ffe7c7; }
+.hbu-sponsor-perks div span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: #d9cac0; }
 @keyframes hbu-sponsor-spin { to { transform: rotate(360deg); } }
 @media (max-width: 720px) {
-    .hbu-sponsor-panel { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 18px; padding: 26px 18px; }
+    .hbu-sponsor-panel { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 18px; padding: 34px 18px 26px; }
     .hbu-sponsor-brand { width: 136px; height: 136px; }
     .hbu-sponsor-logo { height: 120px; }
     .hbu-sponsor-title { font-size: 24px; }

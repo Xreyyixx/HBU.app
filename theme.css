@@ -1,28 +1,29 @@
 /* =======================================================================
-   HariVision / HBU — Winter 2027 Gala Visual System
-   Палитра референса: глубокий хвойно-бархатный обсидиан + рубиново-винный
-   шёлк + изумрудная хвоя + тёплое шампань-золото и звёздные блики.
+   HariVision / HBU — Winter 2027 Burgundy & Dark Pine Visual System
+   Яркий праздничный акцент на благородный красный (бордовый) и насыщенный
+   тёмно-зелёный (хвойный изумруд) с тёплым золотом шампань, живыми
+   световыми эффектами фона и без белых обводок.
    Подключается на index.html, national.html и admin.html.
    ======================================================================= */
 
 :root {
-    --hbu-bg: #07080a;
-    --hbu-bg-pine: #081511;
-    --hbu-bg-crimson: #1a060d;
-    --hbu-panel: #0e0b0f;
-    --hbu-panel-alt: #161116;
-    --hbu-champagne-100: #fff6e9;
-    --hbu-champagne-200: #fce3c2;
-    --hbu-champagne-300: #f5cb99;
-    --hbu-champagne-400: #e8b178;
-    --hbu-champagne-500: #d8965d;
-    --hbu-champagne-600: #b97442;
-    --hbu-crimson-400: #eb557d;
-    --hbu-crimson-500: #c81e4e;
-    --hbu-crimson-700: #7f0e2f;
-    --hbu-pine-400: #34a37b;
-    --hbu-pine-600: #155c43;
-    --hbu-pine-800: #0b2d21;
+    --hbu-bg: #24080d;
+    --hbu-bg-pine: #0b2e1f;
+    --hbu-bg-crimson: #4a0a16;
+    --hbu-panel: rgba(59, 14, 23, 0.78);
+    --hbu-panel-alt: rgba(18, 49, 35, 0.80);
+    --hbu-champagne-100: #fffaf3;
+    --hbu-champagne-200: #ffe7c7;
+    --hbu-champagne-300: #ffd39e;
+    --hbu-champagne-400: #f5bb7c;
+    --hbu-champagne-500: #e8a25e;
+    --hbu-champagne-600: #cc8242;
+    --hbu-crimson-400: #e0314b;
+    --hbu-crimson-500: #c41835;
+    --hbu-crimson-700: #780a1e;
+    --hbu-pine-400: #2fa66b;
+    --hbu-pine-600: #14633c;
+    --hbu-pine-800: #093520;
     /* Совместимость со старыми токенами */
     --hbu-amber-400: var(--hbu-champagne-400);
     --hbu-amber-500: var(--hbu-champagne-500);
@@ -51,8 +52,8 @@ h1, h2, h3,
 /* Тонкий разряженный подзаголовок как "P E R F O R M A N C E   C O N T E S T" */
 .hbu-eyebrow {
     font-family: 'Manrope', system-ui, sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.3em;
+    font-weight: 700;
+    letter-spacing: 0.28em;
 }
 
 /* Табличные цифры для счётчиков, таймеров и рейтингов */
@@ -61,38 +62,82 @@ h1, h2, h3,
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Глубокий бархатный фон (рубиновый шёлк + хвойный изумруд + шампань) ---------- */
+/* ---------- Насыщенный гала-фон: благородный бордовый красный + тёмно-зелёная хвоя ---------- */
 body {
     position: relative;
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     background:
-        radial-gradient(ellipse 960px 620px at 8% -6%, rgba(196, 30, 78, 0.20), transparent 60%),
-        radial-gradient(ellipse 920px 680px at 94% 6%, rgba(21, 92, 67, 0.24), transparent 58%),
-        radial-gradient(ellipse 880px 580px at 88% 96%, rgba(168, 20, 62, 0.16), transparent 60%),
-        radial-gradient(ellipse 900px 620px at 14% 96%, rgba(15, 68, 49, 0.20), transparent 60%),
-        radial-gradient(ellipse 700px 420px at 50% 45%, rgba(232, 177, 120, 0.06), transparent 65%),
-        var(--hbu-bg);
+        radial-gradient(ellipse 1100px 760px at 8% -2%, rgba(198, 22, 48, 0.56), transparent 62%),
+        radial-gradient(ellipse 1020px 760px at 94% 6%, rgba(18, 118, 68, 0.54), transparent 60%),
+        radial-gradient(ellipse 980px 680px at 86% 96%, rgba(164, 16, 38, 0.50), transparent 60%),
+        radial-gradient(ellipse 1000px 680px at 10% 96%, rgba(14, 98, 56, 0.52), transparent 60%),
+        radial-gradient(ellipse 760px 460px at 50% 42%, rgba(255, 206, 148, 0.14), transparent 64%),
+        linear-gradient(135deg, #4a0a16 0%, #241013 48%, #0b2e1f 100%);
     background-attachment: fixed;
-    color: #f6f2ee;
+    color: #fffaf4;
 }
 
-/* Деликатная плёночная зернистость поверх холста */
+/* Анимированное сияние авроры (красно-бордовое + тёмно-зелёное) за контентом */
 body::before {
+    content: "";
+    position: fixed;
+    inset: -12%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(50% 40% at 20% 24%, rgba(214, 24, 52, 0.30), transparent 68%),
+        radial-gradient(48% 38% at 80% 28%, rgba(20, 126, 72, 0.30), transparent 68%),
+        radial-gradient(46% 36% at 24% 82%, rgba(16, 108, 60, 0.24), transparent 68%),
+        radial-gradient(44% 34% at 78% 80%, rgba(176, 18, 42, 0.26), transparent 68%);
+    filter: blur(42px);
+    animation: hbu-aurora-drift 18s ease-in-out infinite alternate;
+}
+
+/* Мягкая шелковистая фактура */
+body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.04;
+    opacity: 0.03;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     background-size: 180px 180px;
+}
+
+@keyframes hbu-aurora-drift {
+    0% { transform: translate3d(-2%, -1.5%, 0) scale(1); opacity: 0.88; }
+    50% { transform: translate3d(2%, 1.5%, 0) scale(1.06); opacity: 1; }
+    100% { transform: translate3d(-1%, 2%, 0) scale(1.02); opacity: 0.92; }
+}
+
+/* ---------- Убираем белую/светлую обводку у объектов по всему интерфейсу ---------- */
+.border:not(.border-b):not(.border-t):not(.border-l):not(.border-r):not(.border-dashed),
+.border-2:not(.border-dashed) {
+    border-color: transparent !important;
+}
+.gold-border {
+    border-color: transparent !important;
+}
+
+/* Мягкие деликатные разделители без белой резкости */
+.border-b {
+    border-bottom-color: rgba(255, 198, 142, 0.12);
+}
+.border-t {
+    border-top-color: rgba(255, 198, 142, 0.12);
+}
+.border-l {
+    border-left-color: rgba(255, 198, 142, 0.12);
 }
 
 /* ---------- Фирменная эмблема-кристалл ---------- */
 .logo-badge {
     position: relative;
     isolation: isolate;
+    border: none !important;
+    box-shadow: 0 8px 22px -6px rgba(196, 24, 53, 0.45), 0 0 18px rgba(20, 118, 68, 0.24);
 }
 .logo-badge::before {
     content: "";
@@ -100,65 +145,55 @@ body::before {
     inset: -6px;
     z-index: -1;
     border-radius: inherit;
-    background: radial-gradient(circle, rgba(235, 85, 125, 0.38) 0%, rgba(245, 203, 153, 0.25) 45%, transparent 72%);
-    filter: blur(7px);
-    opacity: 0.65;
-    animation: hbu-pulse 4s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(212, 28, 56, 0.56) 0%, rgba(28, 134, 78, 0.34) 50%, transparent 74%);
+    filter: blur(8px);
+    opacity: 0.82;
+    animation: hbu-pulse 3.6s ease-in-out infinite;
 }
 @keyframes hbu-pulse {
-    0%, 100% { opacity: 0.42; transform: scale(0.94); }
-    50% { opacity: 0.78; transform: scale(1.06); }
+    0%, 100% { opacity: 0.54; transform: scale(0.95); }
+    50% { opacity: 0.94; transform: scale(1.08); }
 }
 .heart-poly {
-    filter: drop-shadow(0 2px 10px rgba(232, 177, 120, 0.45));
+    filter: drop-shadow(0 2px 12px rgba(255, 204, 146, 0.6));
 }
 
-/* ---------- Шёлковая аврора (рубин + хвойный изумруд + шампань-кант) ---------- */
+/* ---------- Шёлковая аврора (бордовый + тёмно-зелёный без белой обводки) ---------- */
 .hbu-aurora {
     position: relative;
     isolation: isolate;
+    border: none !important;
+    box-shadow:
+        0 20px 52px -18px rgba(12, 3, 6, 0.62),
+        0 8px 28px -12px rgba(186, 20, 44, 0.24);
 }
 .hbu-aurora::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    background:
-        radial-gradient(620px 380px at 6% 4%, rgba(200, 30, 78, 0.24), transparent 64%),
-        radial-gradient(560px 380px at 96% 94%, rgba(21, 92, 67, 0.28), transparent 62%),
-        radial-gradient(420px 260px at 52% 0%, rgba(245, 203, 153, 0.14), transparent 65%);
-    opacity: 0.95;
-}
-.hbu-aurora::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg,
-        rgba(252, 227, 194, 0.55) 0%,
-        rgba(200, 30, 78, 0.28) 38%,
-        rgba(21, 92, 67, 0.34) 72%,
-        rgba(245, 203, 153, 0.48) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+    background:
+        radial-gradient(640px 400px at 6% 4%, rgba(196, 22, 48, 0.38), transparent 64%),
+        radial-gradient(580px 400px at 94% 94%, rgba(18, 118, 70, 0.42), transparent 64%),
+        radial-gradient(460px 260px at 50% 0%, rgba(255, 214, 162, 0.14), transparent 65%);
+    opacity: 1;
+    pointer-events: none;
 }
 
-/* ---------- Главный баннер Winter 2027 с шёлковой арт-подложкой ---------- */
+/* ---------- Главный баннер Winter 2027 (бордово-красный + тёмно-зелёный шёлк) ---------- */
 .hbu-hero-stage {
     position: relative;
     isolation: isolate;
+    border: none !important;
     background:
-        radial-gradient(85% 95% at 12% 10%, rgba(168, 20, 62, 0.32), transparent 62%),
-        radial-gradient(75% 90% at 92% 85%, rgba(17, 82, 59, 0.38), transparent 62%),
-        radial-gradient(60% 70% at 62% 20%, rgba(232, 177, 120, 0.12), transparent 60%),
-        linear-gradient(135deg, #16070d 0%, #0b0b0e 48%, #071510 100%);
+        radial-gradient(88% 95% at 10% 10%, rgba(198, 20, 46, 0.56), transparent 62%),
+        radial-gradient(82% 94% at 92% 86%, rgba(16, 112, 64, 0.58), transparent 62%),
+        radial-gradient(58% 68% at 58% 20%, rgba(255, 206, 148, 0.18), transparent 60%),
+        linear-gradient(135deg, #4f0b17 0%, #260d11 46%, #0a2e1e 100%);
     box-shadow:
-        0 28px 80px -24px rgba(0, 0, 0, 0.85),
-        0 0 0 1px rgba(245, 203, 153, 0.16);
+        0 28px 78px -20px rgba(12, 3, 6, 0.68),
+        0 0 64px -16px rgba(196, 22, 48, 0.34);
 }
 
 .hbu-hero-art {
@@ -175,8 +210,8 @@ body::before {
     height: 100%;
     object-fit: cover;
     object-position: center;
-    opacity: 0.32;
-    filter: saturate(1.08) contrast(1.04);
+    opacity: 0.64;
+    filter: brightness(1.14) saturate(1.18) contrast(1.04);
     transform: scale(1.03);
 }
 
@@ -187,10 +222,10 @@ body::before {
     pointer-events: none;
     background:
         linear-gradient(100deg,
-            rgba(9, 6, 9, 0.92) 0%,
-            rgba(11, 7, 10, 0.78) 48%,
-            rgba(7, 15, 12, 0.72) 100%),
-        radial-gradient(circle at 82% 24%, rgba(245, 203, 153, 0.12), transparent 46%);
+            rgba(54, 8, 16, 0.68) 0%,
+            rgba(26, 12, 14, 0.44) 48%,
+            rgba(8, 38, 24, 0.52) 100%),
+        radial-gradient(circle at 80% 22%, rgba(255, 218, 168, 0.16), transparent 48%);
 }
 
 /* Тонкие фланговые линии как "─── Winter 2027 ───" */
@@ -204,21 +239,21 @@ body::before {
     content: "";
     width: 28px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(245, 203, 153, 0.7), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 218, 168, 0.8), transparent);
 }
 
 /* ---------- Светящийся текст «шампань-золото» ---------- */
 .hbu-gold-text {
-    background: linear-gradient(102deg, #fff8ed 0%, #fce3c2 26%, #e8af78 52%, #f6cfa0 76%, #fff5e5 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #fff0d6 26%, #ffd096 54%, #ffe5be 78%, #ffffff 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 2px 24px rgba(232, 177, 120, 0.24));
+    filter: drop-shadow(0 2px 24px rgba(255, 206, 148, 0.36));
 }
 
-/* Призматический акцент (рубин → шампань → хвоя) для фирменного знака V */
+/* Призматический акцент (бордовый красный → шампань → тёмно-зелёная хвоя) для знака V */
 .hbu-prism-v {
-    background: linear-gradient(128deg, #ff7096 0%, #cf2453 32%, #fce3c2 52%, #2f9670 76%, #13543d 100%);
+    background: linear-gradient(128deg, #f2445c 0%, #b8122d 32%, #fff0d6 52%, #2ba368 76%, #115936 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -228,7 +263,7 @@ body::before {
 .hbu-nav-link {
     position: relative;
     padding: 0.45rem 0.25rem;
-    color: rgba(240, 232, 224, 0.78);
+    color: rgba(255, 244, 234, 0.88);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -242,54 +277,56 @@ body::before {
     left: 0;
     right: 0;
     bottom: -2px;
-    height: 1.5px;
+    height: 2px;
     border-radius: 9999px;
-    background: linear-gradient(90deg, #cf2453, #f5cb99, #257a5b);
+    background: linear-gradient(90deg, #d9203e, #ffe0b5, #1f8f56);
     transform: scaleX(0);
     transform-origin: center;
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .hbu-nav-link:hover {
-    color: #fce3c2;
+    color: #fff2dc;
 }
 .hbu-nav-link:hover::after,
 .hbu-nav-link.is-active::after {
     transform: scaleX(1);
 }
 .hbu-nav-link.is-active {
-    color: #fff6e9;
+    color: #ffffff;
     font-weight: 700;
 }
 
-/* Главная кнопка CTA в стиле Winter 2027 (рубиново-шампань / светящееся золото) */
+/* Главная кнопка CTA в стиле Winter 2027 (без белой обводки — яркое шампань-золото) */
 .hbu-cta-primary {
-    background: linear-gradient(110deg, #f8d7ad 0%, #e5aa72 52%, #f4c694 100%);
-    color: #16070c;
-    border: 1px solid rgba(255, 244, 226, 0.45);
-    box-shadow: 0 8px 26px -8px rgba(232, 177, 120, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    background: linear-gradient(110deg, #ffe5bf 0%, #f5ba78 52%, #ffd8a6 100%);
+    color: #24070d;
+    border: none !important;
+    box-shadow: 0 10px 30px -8px rgba(245, 186, 120, 0.58), 0 0 22px rgba(196, 24, 53, 0.22);
     transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, box-shadow 0.18s ease;
 }
 .hbu-cta-primary:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.07);
     transform: translateY(-1px);
-    box-shadow: 0 12px 32px -8px rgba(232, 177, 120, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    box-shadow: 0 14px 36px -8px rgba(245, 186, 120, 0.74), 0 0 28px rgba(212, 28, 56, 0.32);
 }
 .hbu-cta-primary:active {
     transform: translateY(0) scale(0.985);
 }
 
-/* Вторичная бархатная кнопка */
+/* Вторичная кнопка — насыщенный тёмно-зелёный бархат, при наведении переход в бордовый (без обводки) */
 .hbu-cta-velvet {
-    background: rgba(18, 13, 18, 0.78);
-    color: #fce3c2;
-    border: 1px solid rgba(245, 203, 153, 0.24);
-    backdrop-filter: blur(10px);
-    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    background: rgba(15, 64, 41, 0.82);
+    color: #fff2dc;
+    border: none !important;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px -10px rgba(8, 22, 14, 0.62);
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 .hbu-cta-velvet:hover {
-    background: rgba(168, 20, 62, 0.22);
-    border-color: rgba(245, 203, 153, 0.48);
-    color: #fff6e9;
+    background: rgba(168, 20, 44, 0.78);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -10px rgba(186, 20, 44, 0.48);
 }
 
 /* ---------- Кнопки со световым бликом на hover ---------- */
@@ -304,7 +341,7 @@ body::before {
     left: -60%;
     width: 40%;
     height: 100%;
-    background: linear-gradient(115deg, transparent, rgba(255, 248, 236, 0.55), transparent);
+    background: linear-gradient(115deg, transparent, rgba(255, 250, 240, 0.65), transparent);
     transform: skewX(-18deg);
     transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
@@ -316,37 +353,227 @@ body::before {
 /* ---------- Звёздные искры-уголки (4-лучевые звёзды из референса) ---------- */
 .hbu-corner {
     position: absolute;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     pointer-events: none;
-    opacity: 0.72;
-    filter: drop-shadow(0 0 8px rgba(252, 227, 194, 0.65));
+    opacity: 0.88;
+    filter: drop-shadow(0 0 12px rgba(255, 232, 194, 0.85));
 }
 .hbu-corner svg { width: 100%; height: 100%; }
 
-/* ---------- Тонкий шёлковый разделитель (рубин → шампань → хвоя) ---------- */
+/* ---------- Тонкий шёлковый разделитель (бордовый → шампань → тёмно-зелёный) ---------- */
 .hbu-silk-divider {
     height: 1px;
     width: 100%;
     background: linear-gradient(90deg,
         transparent 0%,
-        rgba(200, 30, 78, 0.35) 22%,
-        rgba(245, 203, 153, 0.42) 50%,
-        rgba(27, 114, 83, 0.38) 78%,
+        rgba(204, 24, 52, 0.62) 22%,
+        rgba(255, 214, 162, 0.56) 50%,
+        rgba(22, 126, 74, 0.62) 78%,
         transparent 100%);
+}
+
+/* =======================================================================
+   РОЖДЕСТВЕНСКИЕ ЭЛЕМЕНТЫ И ИНТЕРАКТИВНЫЙ СНЕГ НА БАННЕРАХ
+   ======================================================================= */
+
+/* 1. Верхняя элегантная рождественская гирлянда */
+.hbu-garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    z-index: 35;
+    pointer-events: none;
+    overflow: hidden;
+}
+.hbu-garland svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.hbu-bulb {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hbu-bulb-glow 3.4s ease-in-out infinite;
+}
+.hbu-bulb-gold {
+    filter: drop-shadow(0 0 6px rgba(255, 216, 152, 0.92));
+}
+.hbu-bulb-red {
+    filter: drop-shadow(0 0 6px rgba(236, 48, 78, 0.92));
+    animation-duration: 3.9s;
+    animation-delay: -1.2s;
+}
+.hbu-bulb-pine {
+    filter: drop-shadow(0 0 6px rgba(46, 186, 114, 0.92));
+    animation-duration: 4.3s;
+    animation-delay: -2.4s;
+}
+.hbu-bulb-alt {
+    animation-delay: -0.7s;
+}
+@keyframes hbu-bulb-glow {
+    0%, 100% { opacity: 0.72; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* 2. Снежная шапка на верхнем крае баннеров (осыпается при взаимодействии) */
+[data-snow-banner] {
+    --snow-level: 1;
+    position: relative;
+}
+.hbu-snow-cap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    z-index: 25;
+    pointer-events: none;
+    overflow: hidden;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    transform-origin: top center;
+    transform: scaleY(var(--snow-level, 1));
+    opacity: calc(0.48 + var(--snow-level, 1) * 0.52);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    filter: drop-shadow(0 3px 8px rgba(206, 228, 255, 0.32));
+}
+.hbu-snow-cap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.hbu-snow-glint {
+    position: absolute;
+    top: 0;
+    left: -30%;
+    width: 34%;
+    height: 12px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+    animation: hbu-snow-shimmer 7.5s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes hbu-snow-shimmer {
+    0%, 72%, 100% { transform: translateX(0); opacity: 0; }
+    82% { opacity: 0.85; }
+    96% { transform: translateX(460%); opacity: 0; }
+}
+[data-snow-banner].hbu-snow-shaking > .hbu-snow-cap {
+    animation: hbu-snow-tremor 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes hbu-snow-tremor {
+    0% { transform: scaleY(var(--snow-level, 1)) translate3d(0, 0, 0); }
+    25% { transform: scaleY(var(--snow-level, 1)) translate3d(1.5px, 1px, 0); }
+    55% { transform: scaleY(var(--snow-level, 1)) translate3d(-1.5px, 0.5px, 0); }
+    100% { transform: scaleY(var(--snow-level, 1)) translate3d(0, 0, 0); }
+}
+
+/* 3. Хвойные веточки с ягодами остролиста в уголках баннеров */
+.hbu-holly-corner {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 96px;
+    height: 76px;
+    z-index: 22;
+    pointer-events: none;
+    opacity: 0.92;
+    filter: drop-shadow(0 4px 10px rgba(8, 2, 4, 0.48));
+}
+.hbu-holly-corner.is-right {
+    left: auto;
+    right: 2px;
+    transform: scaleX(-1);
+}
+.hbu-holly-corner.is-bottom-left {
+    top: auto;
+    bottom: 2px;
+    transform: scaleY(-1);
+}
+.hbu-holly-corner svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* 4. Подвесные ёлочные шары и рождественская звезда */
+.hbu-baubles {
+    position: absolute;
+    top: 4px;
+    right: 26px;
+    z-index: 22;
+    gap: 14px;
+    align-items: flex-start;
+    pointer-events: none;
+}
+.hbu-bauble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    filter: drop-shadow(0 6px 14px rgba(10, 2, 5, 0.45));
+}
+.hbu-bauble-string {
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(255, 224, 178, 0.85), rgba(255, 211, 158, 0.45));
+    display: block;
+}
+.hbu-bauble-1 .hbu-bauble-string { height: 22px; }
+.hbu-bauble-2 .hbu-bauble-string { height: 38px; }
+.hbu-bauble-3 .hbu-bauble-string { height: 15px; }
+.hbu-bauble-1 .hbu-bauble-orb { width: 28px; height: 34px; }
+.hbu-bauble-2 .hbu-bauble-orb { width: 24px; height: 30px; }
+.hbu-bauble-3 .hbu-bauble-orb { width: 24px; height: 28px; }
+
+.hbu-bauble-1 { animation: hbu-bauble-idle 5.4s ease-in-out infinite; }
+.hbu-bauble-2 { animation: hbu-bauble-idle 6.2s ease-in-out -1.8s infinite; }
+.hbu-bauble-3 { animation: hbu-bauble-idle 4.8s ease-in-out -0.9s infinite; }
+
+[data-snow-banner]:hover .hbu-bauble-1,
+[data-snow-banner].hbu-baubles-sway .hbu-bauble-1 {
+    animation: hbu-bauble-swing 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-snow-banner]:hover .hbu-bauble-2,
+[data-snow-banner].hbu-baubles-sway .hbu-bauble-2 {
+    animation: hbu-bauble-swing 1.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+[data-snow-banner]:hover .hbu-bauble-3,
+[data-snow-banner].hbu-baubles-sway .hbu-bauble-3 {
+    animation: hbu-bauble-swing 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+@keyframes hbu-bauble-idle {
+    0%, 100% { transform: rotate(-1.6deg); }
+    50% { transform: rotate(1.6deg); }
+}
+@keyframes hbu-bauble-swing {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(7.5deg); }
+    45% { transform: rotate(-6deg); }
+    70% { transform: rotate(3.2deg); }
+    88% { transform: rotate(-1.4deg); }
+    100% { transform: rotate(0deg); }
 }
 
 /* ---------- Системные штрихи ---------- */
 ::selection {
-    background: rgba(200, 30, 78, 0.42);
-    color: #fff8ed;
+    background: rgba(186, 20, 44, 0.56);
+    color: #ffffff;
 }
 :focus-visible {
-    outline: 2px solid rgba(245, 203, 153, 0.8);
+    outline: 2px solid rgba(255, 198, 138, 0.72);
     outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .logo-badge::before { animation: none; }
+    body::before,
+    .logo-badge::before,
+    .hbu-bulb,
+    .hbu-snow-glint,
+    .hbu-bauble-1,
+    .hbu-bauble-2,
+    .hbu-bauble-3 { animation: none !important; }
     .hbu-shine::after { transition: none; }
 }
